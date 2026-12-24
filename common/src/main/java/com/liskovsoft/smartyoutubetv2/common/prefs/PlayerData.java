@@ -711,6 +711,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public FormatItem getDefaultAudioFormat() {
+        if ("TB328FU".equals(Build.MODEL)) return FormatItem.AUDIO_HQ_MP4A;
         // Android 4 (probably some others) doesn't support opus (ac3 will be reverted to opus)
         // Note, 5.1 mp4a doesn't work in 5.1 mode
         // Use opus (ac3 fallback) on modern devices. vp9 and opus should be supported at the same time?
@@ -773,6 +774,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * Overrides for auto detected values
      */
     private void initDefaultFormats() {
+        mDefaultVideoFormats.put("TB328FU", FormatItem.VIDEO_FHD_AVC_60);
         mDefaultVideoFormats.put("SHIELD Android TV", FormatItem.VIDEO_4K_VP9_60);
         mDefaultVideoFormats.put("AFTMM", FormatItem.VIDEO_4K_VP9_60); // Stick 4K 2018
         mDefaultVideoFormats.put("AFTKA", FormatItem.VIDEO_4K_VP9_60); // Stick 4K Max 2021
