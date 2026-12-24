@@ -410,6 +410,11 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                 }
                 break;
             case Command.TYPE_VOLUME:
+                if (command.getDelta() != -1 && Utils.adjustTabletRemoteVolume(getContext(), command.getDelta())) {
+                    mVolumeSelfChangeMs = System.currentTimeMillis();
+                    postVolumeChange(Utils.getVolume(getContext(), getPlayer()));
+                    break;
+                }
                 int volume = command.getVolume();
 
                 if (command.getDelta() != -1) { // using phone volume sliders

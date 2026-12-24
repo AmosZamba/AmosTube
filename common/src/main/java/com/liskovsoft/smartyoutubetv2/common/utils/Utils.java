@@ -370,13 +370,6 @@ public class Utils {
      * Volume: 0 - 100
      */
     public static int getVolume(Context context, PlayerManager player) {
-        if (context != null && player != null && "TB328FU".equals(Build.MODEL)) {
-            AudioManager audio = (AudioManager) context.getSystemService(GLOBAL_VOLUME_SERVICE);
-            if (audio != null && audio.getStreamMaxVolume(GLOBAL_VOLUME_TYPE) > 0) {
-                return Math.round(100f * audio.getStreamVolume(GLOBAL_VOLUME_TYPE)
-                        / audio.getStreamMaxVolume(GLOBAL_VOLUME_TYPE) * player.getVolume());
-            }
-        }
         if (context != null) {
             if (isGlobalVolumeFixed(context)) {
                 return getPlayerVolume(player);
@@ -406,32 +399,6 @@ public class Utils {
     public static void setVolume(Context context, PlayerManager player, int volume) {
         Log.d(TAG, "setVolume: %s", volume);
 
-        if (context != null && player != null && "TB328FU".equals(Build.MODEL)) {
-            AudioManager audio = (AudioManager) context.getSystemService(GLOBAL_VOLUME_SERVICE);
-            if (audio != null) {
-                int max = audio.getStreamMaxVolume(GLOBAL_VOLUME_TYPE);
-                if (max > 0) {
-                    int target = Math.max(0, Math.min(100, volume));
-                    int current = audio.getStreamVolume(GLOBAL_VOLUME_TYPE);
-                    int step = Math.max(current, (int) Math.ceil(max * target / 100d));
-                    float gain = step == 0 ? 0f : Math.min(1f, target * max / (100f * step));
-                    try {
-                        if (step != current) {
-                            player.setVolume(gain);
-                            audio.setStreamVolume(GLOBAL_VOLUME_TYPE, step, 0);
-                        }
-                        int actual = audio.getStreamVolume(GLOBAL_VOLUME_TYPE);
-                        player.setVolume(actual == 0 ? 0f : Math.min(1f, target * max / (100f * actual)));
-                        showSystemVolumeUI(context);
-                        return;
-                    } catch (SecurityException | IllegalArgumentException e) {
-                        player.setVolume(gain);
-                        return;
-                    }
-                }
-            }
-        }
-
         if (volume < 0) {
             volume = 0;
         }
@@ -458,6 +425,19 @@ public class Utils {
         }
         player.setVolume(volume / 100f);
         MessageHelpers.showMessage(context, context.getString(R.string.volume, getPlayerVolume(player)));
+    }
+
+    public static boolean adjustTabletRemoteVolume(Context context, int delta) {
+        if (context == null || !"TB328FU".equals(Build.MODEL) || delta == 0) return false;
+        AudioManager audio = (AudioManager) context.getSystemService(GLOBAL_VOLUME_SERVICE);
+        if (audio == null) return false;
+        try {
+            audio.adjustStreamVolume(GLOBAL_VOLUME_TYPE, delta > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
+            sCurrentVolume = -1;
+            return true;
+        } catch (SecurityException | IllegalArgumentException e) {
+            return false;
+        }
     }
 
     public static void volumeUp(Context context, PlayerManager player, boolean up) {
