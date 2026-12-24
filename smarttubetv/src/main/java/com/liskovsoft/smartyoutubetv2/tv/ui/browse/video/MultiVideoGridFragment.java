@@ -216,6 +216,9 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
         if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid2() != null) {
+            if (getBrowseGrid1() != null && getBrowseGrid1().getAdapter() != null) {
+                getBrowseGrid1().getAdapter().notifyDataSetChanged();
+            }
             int columns = Math.max(1, GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.card_width, mVideoGridScale) - 1);
             getGridPresenter2().setNumberOfColumns(columns);
             getBrowseGrid2().setNumColumns(columns);

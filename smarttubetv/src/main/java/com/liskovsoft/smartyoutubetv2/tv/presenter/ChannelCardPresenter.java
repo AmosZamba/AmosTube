@@ -96,6 +96,9 @@ public class ChannelCardPresenter extends LongClickPresenter {
         super.onBindViewHolder(viewHolder, item);
 
         Context context = viewHolder.view.getContext();
+        if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            updateDimensions(context);
+        }
         Video video = (Video) item;
 
         ViewUtil.setDimensions(viewHolder.view.findViewById(R.id.channel_card_wrapper), mWidth, -1); // don't do auto height

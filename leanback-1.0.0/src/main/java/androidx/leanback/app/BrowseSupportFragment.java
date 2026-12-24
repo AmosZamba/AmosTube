@@ -1118,6 +1118,10 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                         ? mHeadersSupportFragment.getVerticalGridView() : mMainFragment.getView();
             }
 
+            if (keepTouchHeadersVisible()) {
+                return null; // Let normal spatial focus navigation operate with both panes visible.
+            }
+
             boolean isRtl = ViewCompat.getLayoutDirection(focused)
                     == ViewCompat.LAYOUT_DIRECTION_RTL;
             int towardStart = isRtl ? View.FOCUS_RIGHT : View.FOCUS_LEFT;
@@ -1701,6 +1705,15 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
         if (mCanShowHeaders) {
             showHeaders(mShowingHeaders);
+        }
+
+        if (keepTouchHeadersVisible() && !mShowingHeaders) {
+            View root = getView();
+            if (root != null) root.post(() -> {
+                if (isAdded() && getView() == root && mCanShowHeaders && keepTouchHeadersVisible() && !isInHeadersTransition() && !mShowingHeaders) {
+                    startHeadersTransition(true);
+                }
+            });
         }
 
         mStateMachine.fireEvent(EVT_HEADER_VIEW_CREATED);

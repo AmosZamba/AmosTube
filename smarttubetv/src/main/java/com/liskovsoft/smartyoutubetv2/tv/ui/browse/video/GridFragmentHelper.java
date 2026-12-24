@@ -66,8 +66,15 @@ public class GridFragmentHelper {
 
     public static int touchContentWidth(Context context, int width) {
         Resources res = context.getResources();
-        if (isTouch(context) && res.getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
-            width -= Math.round(180 * res.getDisplayMetrics().density);
+        if (isTouch(context) && context instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity) {
+            android.view.View dock = ((android.app.Activity) context).findViewById(R.id.browse_container_dock);
+            if (dock != null && dock.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
+                int margin = ((android.view.ViewGroup.MarginLayoutParams) dock.getLayoutParams()).getMarginStart();
+                if (res.getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+                    margin = Math.round(180 * res.getDisplayMetrics().density);
+                }
+                width -= Math.max(0, margin);
+            }
         }
         return Math.max(1, width);
     }
