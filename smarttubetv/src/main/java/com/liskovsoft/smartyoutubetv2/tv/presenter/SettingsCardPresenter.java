@@ -64,7 +64,7 @@ public class SettingsCardPresenter extends Presenter {
 
         if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
             float density = context.getResources().getDisplayMetrics().density;
-            int screen = context.getResources().getDisplayMetrics().widthPixels;
+            int screen = com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(context, context.getResources().getDisplayMetrics().widthPixels);
             int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
             int columns = touchColumns(context);
             int width = Math.max(1, (int) (screen * 0.88f - (columns - 1) * spacing) / columns);
@@ -103,7 +103,7 @@ public class SettingsCardPresenter extends Presenter {
             int columns = touchColumns(ctx);
             float density = ctx.getResources().getDisplayMetrics().density;
             int spacing = ctx.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
-            int width = Math.max(1, (int) (ctx.getResources().getDisplayMetrics().widthPixels * 0.88f - (columns - 1) * spacing) / columns);
+            int width = Math.max(1, (int) (com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(ctx, ctx.getResources().getDisplayMetrics().widthPixels) * 0.88f - (columns - 1) * spacing) / columns);
             ViewGroup.LayoutParams params = viewHolder.view.getLayoutParams();
             if (params != null) {
                 params.width = width;

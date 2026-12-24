@@ -1032,7 +1032,29 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         mMainFragmentScaleEnabled = enable;
     }
 
+    private boolean keepTouchHeadersVisible() {
+        Context context = getContext();
+        return context != null && context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
+                && context.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        View view = getView();
+        if (view != null && keepTouchHeadersVisible()) {
+            view.post(() -> {
+                if (isAdded() && getView() == view && mCanShowHeaders && keepTouchHeadersVisible() && !isInHeadersTransition() && !mShowingHeaders) {
+                    startHeadersTransition(true);
+                }
+            });
+        }
+    }
+
     void startHeadersTransitionInternal(final boolean withHeaders) {
+        if (!withHeaders && keepTouchHeadersVisible()) {
+            return;
+        }
         if (getFragmentManager().isDestroyed()) {
             return;
         }
@@ -1189,6 +1211,9 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 R.styleable.LeanbackTheme_browseRowsMarginTop, context.getResources()
                 .getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top));
         ta.recycle();
+        if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            mContainerListMarginStart = Math.round(180 * context.getResources().getDisplayMetrics().density);
+        }
 
         readArguments(getArguments());
 

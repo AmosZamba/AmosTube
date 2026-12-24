@@ -45,7 +45,9 @@ public class GridFragmentHelper {
 
     private static float getMaxColsNumFloat(Context context, int cardWidthResId, float cardScale) {
         if (isTouch(context)) {
-            return getMaxColsNumFloatInt(context, cardWidthResId, cardScale);
+            float columns = getMaxColsNumFloatInt(context, cardWidthResId, cardScale);
+            sMaxColsNum.put(cardWidthResId, columns);
+            return columns;
         }
         Float maxColsNum = sMaxColsNum.get(cardWidthResId);
 
@@ -60,6 +62,14 @@ public class GridFragmentHelper {
         sMaxColsNum.put(cardWidthResId, maxColsNum);
 
         return maxColsNum;
+    }
+
+    public static int touchContentWidth(Context context, int width) {
+        Resources res = context.getResources();
+        if (isTouch(context) && res.getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+            width -= Math.round(180 * res.getDisplayMetrics().density);
+        }
+        return Math.max(1, width);
     }
 
     private static boolean isTouch(Context context) {
@@ -84,6 +94,8 @@ public class GridFragmentHelper {
             DisplayMetrics displayMetrics = res.getDisplayMetrics();
             displayWidthPx = isTouch(context) ? displayMetrics.widthPixels : Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);
         }
+
+        displayWidthPx = touchContentWidth(context, displayWidthPx);
 
         float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
         float cardSpacingPx = res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
@@ -135,7 +147,7 @@ public class GridFragmentHelper {
         }
 
         if (isTouch(context)) {
-            float available = res.getDisplayMetrics().widthPixels * 0.9f;
+            float available = touchContentWidth(context, res.getDisplayMetrics().widthPixels) * 0.9f;
             if (width > available) {
                 height *= available / width;
                 width = available;
