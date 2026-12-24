@@ -412,14 +412,17 @@ public class Utils {
                 int max = audio.getStreamMaxVolume(GLOBAL_VOLUME_TYPE);
                 if (max > 0) {
                     int target = Math.max(0, Math.min(100, volume));
-                    int step = (int) Math.ceil(max * target / 100d);
+                    int current = audio.getStreamVolume(GLOBAL_VOLUME_TYPE);
+                    int step = Math.max(current, (int) Math.ceil(max * target / 100d));
                     float gain = step == 0 ? 0f : Math.min(1f, target * max / (100f * step));
                     try {
-                        player.setVolume(0f);
-                        audio.setStreamVolume(GLOBAL_VOLUME_TYPE, step, 0);
+                        if (step != current) {
+                            player.setVolume(gain);
+                            audio.setStreamVolume(GLOBAL_VOLUME_TYPE, step, 0);
+                        }
                         int actual = audio.getStreamVolume(GLOBAL_VOLUME_TYPE);
                         player.setVolume(actual == 0 ? 0f : Math.min(1f, target * max / (100f * actual)));
-                        MessageHelpers.showMessage(context, context.getString(R.string.volume, getVolume(context, player)));
+                        showSystemVolumeUI(context);
                         return;
                     } catch (SecurityException | IllegalArgumentException e) {
                         player.setVolume(gain);
