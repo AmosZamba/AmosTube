@@ -298,11 +298,17 @@ public class Utils {
             if (audioManager != null) {
                 int streamMaxVolume = audioManager.getStreamMaxVolume(GLOBAL_VOLUME_TYPE);
                 double newVolume = streamMaxVolume / 100d * volume;
-                if (sCurrentVolume < volume) {
+                int currentStep = audioManager.getStreamVolume(GLOBAL_VOLUME_TYPE);
+                int currentPercent = streamMaxVolume > 0
+                        ? (int) Math.ceil(currentStep * 100d / streamMaxVolume) : 0;
+                if (volume > currentPercent) {
                     newVolume = Math.ceil(newVolume);
-                } else {
+                } else if (volume < currentPercent) {
                     newVolume = Math.floor(newVolume);
+                } else {
+                    newVolume = currentStep;
                 }
+                newVolume = Math.max(0, Math.min(streamMaxVolume, newVolume));
                 try {
                     audioManager.setStreamVolume(GLOBAL_VOLUME_TYPE, (int) newVolume, 0);
                     sCurrentVolume = volume;
