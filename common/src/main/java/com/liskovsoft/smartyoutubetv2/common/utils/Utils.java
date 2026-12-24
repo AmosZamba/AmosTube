@@ -370,6 +370,13 @@ public class Utils {
      * Volume: 0 - 100
      */
     public static int getVolume(Context context, PlayerManager player) {
+        if (context != null && player != null && "TB328FU".equals(Build.MODEL)) {
+            AudioManager audio = (AudioManager) context.getSystemService(GLOBAL_VOLUME_SERVICE);
+            if (audio != null && audio.getStreamMaxVolume(GLOBAL_VOLUME_TYPE) > 0) {
+                return Math.round(100f * audio.getStreamVolume(GLOBAL_VOLUME_TYPE)
+                        / audio.getStreamMaxVolume(GLOBAL_VOLUME_TYPE) * player.getVolume());
+            }
+        }
         if (context != null) {
             if (isGlobalVolumeFixed(context)) {
                 return getPlayerVolume(player);
@@ -398,6 +405,29 @@ public class Utils {
      */
     public static void setVolume(Context context, PlayerManager player, int volume) {
         Log.d(TAG, "setVolume: %s", volume);
+
+        if (context != null && player != null && "TB328FU".equals(Build.MODEL)) {
+            AudioManager audio = (AudioManager) context.getSystemService(GLOBAL_VOLUME_SERVICE);
+            if (audio != null) {
+                int max = audio.getStreamMaxVolume(GLOBAL_VOLUME_TYPE);
+                if (max > 0) {
+                    int target = Math.max(0, Math.min(100, volume));
+                    int step = (int) Math.ceil(max * target / 100d);
+                    float gain = step == 0 ? 0f : Math.min(1f, target * max / (100f * step));
+                    try {
+                        player.setVolume(0f);
+                        audio.setStreamVolume(GLOBAL_VOLUME_TYPE, step, 0);
+                        int actual = audio.getStreamVolume(GLOBAL_VOLUME_TYPE);
+                        player.setVolume(actual == 0 ? 0f : Math.min(1f, target * max / (100f * actual)));
+                        MessageHelpers.showMessage(context, context.getString(R.string.volume, getVolume(context, player)));
+                        return;
+                    } catch (SecurityException | IllegalArgumentException e) {
+                        player.setVolume(gain);
+                        return;
+                    }
+                }
+            }
+        }
 
         if (volume < 0) {
             volume = 0;
