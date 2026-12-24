@@ -220,6 +220,14 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.showTime(false);
         mGlobalDate.showDate(true);
 
+        View home = findViewById(R.id.amos_home);
+        View settings = findViewById(R.id.amos_settings);
+        if (home != null && settings != null && "TB328FU".equals(android.os.Build.MODEL)) {
+            home.setVisibility(View.VISIBLE);
+            settings.setVisibility(View.VISIBLE);
+            home.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(getContext()).selectSection(com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_HOME));
+            settings.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(getContext()).selectSection(com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SETTINGS));
+        }
         updateButtonsVisibility();
     }
 
