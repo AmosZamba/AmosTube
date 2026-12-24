@@ -17,6 +17,7 @@ public class AddDeviceActivity extends LeanbackActivity {
 
         if (getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
             findViewById(R.id.amos_navigation_header).setVisibility(android.view.View.VISIBLE);
+            findViewById(R.id.amos_close).setOnClickListener(v -> finish());
             findViewById(R.id.amos_back).setOnClickListener(v -> { onBackPressed(); });
         }
     }

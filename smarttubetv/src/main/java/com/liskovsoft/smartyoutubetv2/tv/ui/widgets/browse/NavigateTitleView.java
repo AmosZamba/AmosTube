@@ -256,6 +256,17 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (!getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) return;
         View search = findViewById(R.id.amos_search);
         View logo = findViewById(R.id.amos_logo_left);
+        if (logo != null) {
+            logo.setContentDescription("AmosTube menu");
+            logo.setOnClickListener(v -> {
+                android.content.Context ctx = getContext();
+                while (ctx instanceof android.content.ContextWrapper && !(ctx instanceof androidx.fragment.app.FragmentActivity)) ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
+                if (ctx instanceof androidx.fragment.app.FragmentActivity) {
+                    androidx.fragment.app.Fragment fragment = ((androidx.fragment.app.FragmentActivity) ctx).getSupportFragmentManager().findFragmentById(R.id.main_frame);
+                    if (fragment instanceof com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseFragment) ((com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseFragment) fragment).toggleAmosMenu();
+                }
+            });
+        }
         View badge = findViewById(R.id.title_badge);
         if (search == null || logo == null || mSearchOrbView == null) return;
         View connect = findViewById(R.id.amos_connect);

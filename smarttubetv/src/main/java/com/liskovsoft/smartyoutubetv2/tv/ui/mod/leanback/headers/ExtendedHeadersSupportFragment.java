@@ -31,7 +31,7 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
     public void onViewCreated(View view, android.os.Bundle state) {
         super.onViewCreated(view, state);
         if (view.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
-            int width = Math.round(180 * view.getResources().getDisplayMetrics().density);
+            int width = Math.round(150 * view.getResources().getDisplayMetrics().density);
             android.view.ViewGroup.LayoutParams params = view.getLayoutParams();
             if (params != null) {
                 params.width = width;
@@ -40,6 +40,7 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
             View grid = view.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.browse_headers);
             if (grid != null && grid.getLayoutParams() != null) {
                 grid.getLayoutParams().width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                grid.setPaddingRelative(Math.round(12 * view.getResources().getDisplayMetrics().density), grid.getPaddingTop(), 0, grid.getPaddingBottom());
                 grid.requestLayout();
             }
         }

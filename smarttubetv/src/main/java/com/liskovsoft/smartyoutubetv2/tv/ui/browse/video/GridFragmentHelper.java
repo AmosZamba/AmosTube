@@ -70,9 +70,6 @@ public class GridFragmentHelper {
             android.view.View dock = ((android.app.Activity) context).findViewById(R.id.browse_container_dock);
             if (dock != null && dock.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
                 int margin = ((android.view.ViewGroup.MarginLayoutParams) dock.getLayoutParams()).getMarginStart();
-                if (res.getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
-                    margin = Math.round(180 * res.getDisplayMetrics().density);
-                }
                 width -= Math.max(0, margin);
             }
         }

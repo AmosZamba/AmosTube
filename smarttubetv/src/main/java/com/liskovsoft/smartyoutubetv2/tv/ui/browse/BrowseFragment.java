@@ -389,6 +389,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     /**
      * Fix: IllegalStateException: "Can not perform this action after onSaveInstanceState"
      */
+    public void toggleAmosMenu() {
+        startHeadersTransitionSafe(!isShowingHeaders());
+    }
+
     private void startHeadersTransitionSafe(boolean withHeaders) {
         // Fix: IllegalStateException: "Can not perform this action after onSaveInstanceState"
         if (!Utils.checkActivity(getActivity())) {

@@ -37,6 +37,7 @@ public class AppDialogActivity extends MotherActivity {
 
         if (getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
             findViewById(R.id.amos_navigation_header).setVisibility(android.view.View.VISIBLE);
+            findViewById(R.id.amos_close).setOnClickListener(v -> finish());
             findViewById(R.id.amos_back).setOnClickListener(v -> { if (mFragment.canGoBack()) mFragment.goBack(); else finish(); });
         }
 

@@ -1032,29 +1032,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         mMainFragmentScaleEnabled = enable;
     }
 
-    private boolean keepTouchHeadersVisible() {
-        Context context = getContext();
-        return context != null && context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
-                && context.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-    }
-
-    @Override
-    public void onConfigurationChanged(android.content.res.Configuration config) {
-        super.onConfigurationChanged(config);
-        View view = getView();
-        if (view != null && keepTouchHeadersVisible()) {
-            view.post(() -> {
-                if (isAdded() && getView() == view && mCanShowHeaders && keepTouchHeadersVisible() && !isInHeadersTransition() && !mShowingHeaders) {
-                    startHeadersTransition(true);
-                }
-            });
-        }
-    }
-
     void startHeadersTransitionInternal(final boolean withHeaders) {
-        if (!withHeaders && keepTouchHeadersVisible()) {
-            return;
-        }
         if (getFragmentManager().isDestroyed()) {
             return;
         }
@@ -1116,10 +1094,6 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                     && direction == View.FOCUS_DOWN) {
                 return mCanShowHeaders && mShowingHeaders
                         ? mHeadersSupportFragment.getVerticalGridView() : mMainFragment.getView();
-            }
-
-            if (keepTouchHeadersVisible()) {
-                return null; // Let normal spatial focus navigation operate with both panes visible.
             }
 
             boolean isRtl = ViewCompat.getLayoutDirection(focused)
@@ -1216,7 +1190,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 .getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top));
         ta.recycle();
         if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
-            mContainerListMarginStart = Math.round(180 * context.getResources().getDisplayMetrics().density);
+            mContainerListMarginStart = Math.round(150 * context.getResources().getDisplayMetrics().density);
         }
 
         readArguments(getArguments());
@@ -1705,15 +1679,6 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
         if (mCanShowHeaders) {
             showHeaders(mShowingHeaders);
-        }
-
-        if (keepTouchHeadersVisible() && !mShowingHeaders) {
-            View root = getView();
-            if (root != null) root.post(() -> {
-                if (isAdded() && getView() == root && mCanShowHeaders && keepTouchHeadersVisible() && !isInHeadersTransition() && !mShowingHeaders) {
-                    startHeadersTransition(true);
-                }
-            });
         }
 
         mStateMachine.fireEvent(EVT_HEADER_VIEW_CREATED);
