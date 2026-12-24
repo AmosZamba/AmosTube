@@ -135,7 +135,13 @@ public class AppPreferenceManager {
 
         if (category.options.size() == 1) {
             OptionItem item = category.options.get(0);
-            Preference preference = new CheckBoxPreference(mContext);
+            Preference preference;
+            if (mContext.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+                preference = new androidx.preference.SwitchPreference(mContext);
+                preference.setWidgetLayoutResource(R.layout.amos_switch_widget);
+            } else {
+                preference = new CheckBoxPreference(mContext);
+            }
             preference.setPersistent(false);
             preference.setTitle(item.getTitle());
             preference.setDefaultValue(item.isSelected());

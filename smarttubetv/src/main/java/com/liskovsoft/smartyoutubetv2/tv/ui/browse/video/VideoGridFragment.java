@@ -88,6 +88,19 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
         }
     }
 
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
+            int columns = GridFragmentHelper.getMaxColsNum(getContext(), isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale);
+            getGridPresenter().setNumberOfColumns(columns);
+            getBrowseGrid().setNumColumns(columns);
+            if (getBrowseGrid().getAdapter() != null) {
+                getBrowseGrid().getAdapter().notifyDataSetChanged();
+            }
+        }
+    }
+
     private void setupAdapter() {
         VerticalGridPresenter presenter = new CustomVerticalGridPresenter();
         presenter.setNumberOfColumns(

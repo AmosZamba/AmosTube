@@ -23,6 +23,8 @@
     android:clickable="true"
     android:focusable="true"
     android:descendantFocusability="blocksDescendants"
+    android:minHeight="56dp"
+    android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="@dimen/lb_preference_item_padding_start"
     android:paddingEnd="@dimen/lb_preference_item_padding_end" >

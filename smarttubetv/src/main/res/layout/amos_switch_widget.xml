@@ -1,0 +1,1 @@
+<Switch xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/switch_widget" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:focusable="false" android:clickable="false" android:showText="false" android:thumbTint="@color/amos_switch_thumb" android:trackTint="@color/amos_switch_track" />

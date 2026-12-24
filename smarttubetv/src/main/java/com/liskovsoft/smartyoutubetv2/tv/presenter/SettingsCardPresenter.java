@@ -62,11 +62,12 @@ public class SettingsCardPresenter extends Presenter {
             }
         });
 
-        if ("TB328FU".equals(android.os.Build.MODEL)) {
+        if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
             float density = context.getResources().getDisplayMetrics().density;
             int screen = context.getResources().getDisplayMetrics().widthPixels;
             int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
-            int width = Math.max(1, (int) (screen * 0.88f - 2 * spacing) / 3);
+            int columns = touchColumns(context);
+            int width = Math.max(1, (int) (screen * 0.88f - (columns - 1) * spacing) / columns);
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
             bg.setColor(0xff252b33);
             bg.setCornerRadius(16 * density);
@@ -86,12 +87,31 @@ public class SettingsCardPresenter extends Presenter {
         return new ViewHolder(container);
     }
 
+    public static int touchColumns(Context context) {
+        int width = context.getResources().getConfiguration().screenWidthDp;
+        return width < 600 ? 2 : 3;
+    }
+
     @Override
     public void onBindViewHolder(ViewHolder viewHolder, Object item) {
         SettingsItem settingsItem = (SettingsItem) item;
 
         TextView textView = viewHolder.view.findViewById(R.id.settings_title);
 
+        Context ctx = viewHolder.view.getContext();
+        if (ctx.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            int columns = touchColumns(ctx);
+            float density = ctx.getResources().getDisplayMetrics().density;
+            int spacing = ctx.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+            int width = Math.max(1, (int) (ctx.getResources().getDisplayMetrics().widthPixels * 0.88f - (columns - 1) * spacing) / columns);
+            ViewGroup.LayoutParams params = viewHolder.view.getLayoutParams();
+            if (params != null) {
+                params.width = width;
+                params.height = Math.max((int) (140 * density), (int) (width * 0.64f));
+                viewHolder.view.setLayoutParams(params);
+            }
+            textView.getLayoutParams().width = width;
+        }
         textView.setText(settingsItem.title);
 
         if (settingsItem.imageResId > 0) {

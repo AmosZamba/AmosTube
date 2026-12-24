@@ -453,6 +453,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 }
             });
             mProgressBar = (SeekBar) rootView.findViewById(R.id.playback_progress);
+            if (rootView.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+                android.view.ViewGroup.LayoutParams progressParams = mProgressBar.getLayoutParams();
+                progressParams.height = Math.max(progressParams.height, Math.round(48 * rootView.getResources().getDisplayMetrics().density));
+                mProgressBar.setLayoutParams(progressParams);
+            }
             mProgressBar.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {

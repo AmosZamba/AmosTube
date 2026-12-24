@@ -4,9 +4,6 @@ import android.app.Activity;
 import android.content.pm.ActivityInfo;
 import android.os.Build.VERSION;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.widget.Button;
-import android.widget.FrameLayout;
 import android.view.KeyEvent;
 
 import androidx.fragment.app.Fragment;
@@ -38,14 +35,10 @@ public class AppDialogActivity extends MotherActivity {
         mGlobalKeyTranslator = new PlayerKeyTranslator(this);
         mGlobalKeyTranslator.apply();
 
-        Button back = new Button(this);
-        back.setText("←");
-        back.setContentDescription(getString(android.R.string.cancel));
-        back.setOnClickListener(v -> { if (mFragment.canGoBack()) mFragment.goBack(); else finish(); });
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.START);
-        addContentView(back, params);
+        if (getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            findViewById(R.id.amos_navigation_header).setVisibility(android.view.View.VISIBLE);
+            findViewById(R.id.amos_back).setOnClickListener(v -> { if (mFragment.canGoBack()) mFragment.goBack(); else finish(); });
+        }
 
     }
 

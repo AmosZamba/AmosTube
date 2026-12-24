@@ -1,9 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.adddevice;
 
 import android.os.Bundle;
-import android.view.Gravity;
-import android.widget.Button;
-import android.widget.FrameLayout;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import androidx.leanback.app.GuidedStepSupportFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 
@@ -12,18 +10,15 @@ public class AddDeviceActivity extends LeanbackActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        setContentView(R.layout.amos_add_device);
         if (null == savedInstanceState) {
-            GuidedStepSupportFragment.addAsRoot(this, new AddDeviceFragment(), android.R.id.content);
+            GuidedStepSupportFragment.addAsRoot(this, new AddDeviceFragment(), R.id.amos_device_content);
         }
 
-        Button back = new Button(this);
-        back.setText("←");
-        back.setContentDescription(getString(android.R.string.cancel));
-        back.setOnClickListener(v -> { onBackPressed(); });
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.START);
-        addContentView(back, params);
+        if (getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            findViewById(R.id.amos_navigation_header).setVisibility(android.view.View.VISIBLE);
+            findViewById(R.id.amos_back).setOnClickListener(v -> { onBackPressed(); });
+        }
     }
 
     @Override

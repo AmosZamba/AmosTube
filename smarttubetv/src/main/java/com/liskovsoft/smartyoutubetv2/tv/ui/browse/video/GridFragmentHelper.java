@@ -44,6 +44,9 @@ public class GridFragmentHelper {
     }
 
     private static float getMaxColsNumFloat(Context context, int cardWidthResId, float cardScale) {
+        if (isTouch(context)) {
+            return getMaxColsNumFloatInt(context, cardWidthResId, cardScale);
+        }
         Float maxColsNum = sMaxColsNum.get(cardWidthResId);
 
         if (maxColsNum != null) {
@@ -59,6 +62,10 @@ public class GridFragmentHelper {
         return maxColsNum;
     }
 
+    private static boolean isTouch(Context context) {
+        return context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN);
+    }
+
     private static float getMaxColsNumFloatInt(Context context, int cardWidthResId, float cardScale) {
         float uiScale = MainUIData.instance(context).getUIScale();
 
@@ -71,18 +78,18 @@ public class GridFragmentHelper {
             Rect bounds = context.getSystemService(WindowManager.class)
                     .getCurrentWindowMetrics().getBounds();
 
-            displayWidthPx = Math.max(bounds.width(), bounds.height());
+            displayWidthPx = isTouch(context) ? bounds.width() : Math.max(bounds.width(), bounds.height());
         } else {
             // Use regular display metrics
             DisplayMetrics displayMetrics = res.getDisplayMetrics();
-            displayWidthPx = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);
+            displayWidthPx = isTouch(context) ? displayMetrics.widthPixels : Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);
         }
 
         float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
         float cardSpacingPx = res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
 
         // Get into consideration space from grid sides
-        return (displayWidthPx - displayWidthPx * 0.1f * uiScale) / (cardWidthPx + cardSpacingPx);
+        return Math.max(1f, (displayWidthPx - displayWidthPx * 0.1f * uiScale) / (cardWidthPx + cardSpacingPx));
     }
 
     public static Pair<Integer, Integer> getCardDimensPx(Context context, int cardWidthResId, int cardHeightResId, float cardScale) {
@@ -90,6 +97,9 @@ public class GridFragmentHelper {
     }
 
     public static Pair<Integer, Integer> getCardDimensPx(Context context, int cardWidthResId, int cardHeightResId, float cardScale, boolean isSingleColumn) {
+        if (isTouch(context)) {
+            return getCardDimensPxInt(context, cardWidthResId, cardHeightResId, cardScale, isSingleColumn);
+        }
         Pair<Integer, Integer> cardDimensPx = sCardDimensPx.get(cardWidthResId);
         if (cardDimensPx != null) {
             return cardDimensPx;
@@ -124,7 +134,14 @@ public class GridFragmentHelper {
             width -= res.getDimensionPixelSize(R.dimen.grid_horizontal_margin);
         }
 
-        return new Pair<>((int) width, (int) height);
+        if (isTouch(context)) {
+            float available = res.getDisplayMetrics().widthPixels * 0.9f;
+            if (width > available) {
+                height *= available / width;
+                width = available;
+            }
+        }
+        return new Pair<>(Math.max(1, (int) width), Math.max(1, (int) height));
     }
 
     public interface RowFreezer {

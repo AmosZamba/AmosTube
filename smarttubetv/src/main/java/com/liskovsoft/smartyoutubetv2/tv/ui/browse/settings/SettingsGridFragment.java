@@ -68,10 +68,23 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
         setOnItemViewClickedListener(new ItemViewClickedListener());
     }
 
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
+            int columns = SettingsCardPresenter.touchColumns(getContext());
+            getGridPresenter().setNumberOfColumns(columns);
+            getBrowseGrid().setNumColumns(columns);
+            if (getBrowseGrid().getAdapter() != null) {
+                getBrowseGrid().getAdapter().notifyDataSetChanged();
+            }
+        }
+    }
+
     private void setupAdapter() {
         VerticalGridPresenter presenter = new VerticalGridPresenter(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
         presenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
-        presenter.setNumberOfColumns("TB328FU".equals(android.os.Build.MODEL) ? 3 : GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.settings_card_width));
+        presenter.setNumberOfColumns(getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) ? SettingsCardPresenter.touchColumns(getContext()) : GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.settings_card_width));
         setGridPresenter(presenter);
 
         if (mSettingsAdapter == null) {

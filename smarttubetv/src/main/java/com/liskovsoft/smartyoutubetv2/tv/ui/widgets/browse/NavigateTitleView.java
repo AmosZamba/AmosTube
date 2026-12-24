@@ -223,7 +223,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         View home = findViewById(R.id.amos_home);
         View settings = findViewById(R.id.amos_settings);
-        if (home != null && settings != null && "TB328FU".equals(android.os.Build.MODEL)) {
+        if (home != null && settings != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
             home.setVisibility(View.VISIBLE);
             settings.setVisibility(View.VISIBLE);
             home.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(getContext()).selectSection(com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_HOME));
@@ -253,14 +253,21 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     }
 
     private void updateAmosTitle() {
-        if (!"TB328FU".equals(android.os.Build.MODEL)) return;
+        if (!getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) return;
         View search = findViewById(R.id.amos_search);
         View logo = findViewById(R.id.amos_logo_left);
         View badge = findViewById(R.id.title_badge);
         if (search == null || logo == null || mSearchOrbView == null) return;
+        View connect = findViewById(R.id.amos_connect);
+        if (connect != null) {
+            connect.setVisibility(View.VISIBLE);
+            connect.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.RemoteControlSettingsPresenter.instance(getContext()).show());
+        }
         mSearchOrbView.setVisibility(View.GONE);
-        search.setVisibility(mSearchVisibility == View.VISIBLE && mIsSearchOrbEnabled ? View.VISIBLE : View.GONE);
-        search.setOnClickListener(v -> mSearchOrbView.performClick());
+        search.setVisibility(mSearchVisibility == View.VISIBLE && MainUIData.instance(getContext()).isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH) ? View.VISIBLE : View.GONE);
+        search.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter.instance(getContext()).startSearch(null));
+        mGlobalClock.setVisibility(View.GONE);
+        mGlobalDate.setVisibility(View.GONE);
         logo.setVisibility(mBrandingVisibility);
         if (badge != null) badge.setVisibility(View.GONE);
     }

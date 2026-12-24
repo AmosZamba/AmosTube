@@ -61,6 +61,7 @@
             android:layout_height="@dimen/lb_browse_title_height"
             style="?attr/browseTitleTextStyle"/>
     </FrameLayout>
+    <ImageButton android:id="@+id/amos_connect" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center_vertical" android:padding="10dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:src="@drawable/amos_connect" android:contentDescription="@string/settings_remote_control" android:visibility="gone" />
     <ImageButton android:id="@+id/amos_search" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center_vertical" android:padding="10dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:src="@drawable/amos_search" android:contentDescription="@string/search_hint" android:visibility="gone" />
     <ImageButton android:id="@+id/amos_home" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center_vertical" android:padding="10dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:src="@drawable/amos_home" android:contentDescription="@string/header_home" android:visibility="gone" />
     <ImageButton android:id="@+id/amos_settings" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center_vertical" android:padding="10dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:src="@drawable/amos_settings" android:contentDescription="@string/header_settings" android:visibility="gone" />

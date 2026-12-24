@@ -212,6 +212,19 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         }
     }
 
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid2() != null) {
+            int columns = Math.max(1, GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.card_width, mVideoGridScale) - 1);
+            getGridPresenter2().setNumberOfColumns(columns);
+            getBrowseGrid2().setNumColumns(columns);
+            if (getBrowseGrid2().getAdapter() != null) {
+                getBrowseGrid2().getAdapter().notifyDataSetChanged();
+            }
+        }
+    }
+
     private void setupAdapter() {
         // Left vertical list of channels
         VerticalGridPresenter presenter1 = new CustomVerticalGridPresenter(R.layout.lb_vertical_grid1, R.id.browse_grid1);
@@ -222,7 +235,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         VerticalGridPresenter presenter2 = new CustomVerticalGridPresenter(R.layout.lb_vertical_grid2, R.id.browse_grid2);
         presenter2.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
         int maxColsNum = GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.card_width, mVideoGridScale);
-        presenter2.setNumberOfColumns(Math.max(maxColsNum, 1) - 1);
+        presenter2.setNumberOfColumns(Math.max(1, maxColsNum - 1));
 
         setGridPresenter1(presenter1);
         setGridPresenter2(presenter2);
