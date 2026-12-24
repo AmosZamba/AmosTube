@@ -76,6 +76,19 @@ public class AppDataSourceManager {
                     context.getString(R.string.settings_about), () -> AboutSimpleSettingsPresenter.instance(context).show(), R.drawable.settings_about));
         }
 
+        if ("TB328FU".equals(android.os.Build.MODEL)) {
+            List<SettingsItem> main = new ArrayList<>();
+            for (int index : new int[]{0, 1, 5, 4, 9}) main.add(settingItems.get(index));
+            main.add(new SettingsItem(context.getString(R.string.settings_other), () -> {
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter dialog = com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(context);
+                for (int index : new int[]{2, 3, 6, 7, 8, 10, 11, 12}) {
+                    SettingsItem item = settingItems.get(index);
+                    dialog.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(item.title, option -> item.onClick.run()));
+                }
+                dialog.showDialog(context.getString(R.string.settings_other));
+            }, R.drawable.settings_app));
+            return main;
+        }
         return settingItems;
     }
 

@@ -172,6 +172,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsGlobalClockEnabled) {
             mGlobalDate.setVisibility(mBrandingVisibility);
         }
+        updateAmosTitle();
     }
 
     private void init() {
@@ -245,9 +246,23 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
         mGlobalDate.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
 
+        updateAmosTitle();
         Utils.postDelayed(this::updateAccountIcon, 1_000); // give a time to engine to fetch an updated icon url
         //updateAccountIcon();
         updateLanguageIcon();
+    }
+
+    private void updateAmosTitle() {
+        if (!"TB328FU".equals(android.os.Build.MODEL)) return;
+        View search = findViewById(R.id.amos_search);
+        View logo = findViewById(R.id.amos_logo_left);
+        View badge = findViewById(R.id.title_badge);
+        if (search == null || logo == null || mSearchOrbView == null) return;
+        mSearchOrbView.setVisibility(View.GONE);
+        search.setVisibility(mSearchVisibility == View.VISIBLE && mIsSearchOrbEnabled ? View.VISIBLE : View.GONE);
+        search.setOnClickListener(v -> mSearchOrbView.performClick());
+        logo.setVisibility(mBrandingVisibility);
+        if (badge != null) badge.setVisibility(View.GONE);
     }
 
     @Override

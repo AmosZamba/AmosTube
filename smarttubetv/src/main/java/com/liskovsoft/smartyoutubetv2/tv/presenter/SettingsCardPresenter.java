@@ -62,6 +62,27 @@ public class SettingsCardPresenter extends Presenter {
             }
         });
 
+        if ("TB328FU".equals(android.os.Build.MODEL)) {
+            float density = context.getResources().getDisplayMetrics().density;
+            int screen = context.getResources().getDisplayMetrics().widthPixels;
+            int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+            int width = Math.max(1, (int) (screen * 0.88f - 2 * spacing) / 3);
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(0xff252b33);
+            bg.setCornerRadius(16 * density);
+            container.setBackground(bg);
+            container.setLayoutParams(new ViewGroup.LayoutParams(width, Math.max((int) (140 * density), (int) (width * 0.64f))));
+            textView.getLayoutParams().width = width;
+            textView.setSingleLine(false);
+            textView.setMaxLines(2);
+            textView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+            textView.setTextColor(0xffeaf2fa);
+            ImageView image = container.findViewById(R.id.settings_image);
+            image.setColorFilter(0xff9bd5f5);
+            container.setOnFocusChangeListener((v, focused) -> {
+                bg.setStroke((int) (2 * density), focused ? 0xff9bd5f5 : 0xff252b33);
+            });
+        }
         return new ViewHolder(container);
     }
 

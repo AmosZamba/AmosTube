@@ -27,6 +27,7 @@
                   android:layout_height="wrap_content"
                   android:orientation="horizontal"
                   android:layout_gravity="center_vertical|start">
+        <ImageView android:id="@+id/amos_logo_left" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center_vertical" android:src="@mipmap/app_icon" android:visibility="gone" />
         <androidx.leanback.widget.SearchOrbView
             android:id="@+id/title_orb"
             android:layout_height="wrap_content"
