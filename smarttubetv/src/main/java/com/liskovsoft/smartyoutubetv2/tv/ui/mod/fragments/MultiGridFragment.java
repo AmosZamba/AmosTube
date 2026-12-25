@@ -435,7 +435,7 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
         int width = available <= 0 ? ViewGroup.LayoutParams.WRAP_CONTENT :
                 mAmosCompactPanels ? available : Math.max(1, position == 0 ? left : available - left);
         ViewGroup.LayoutParams params = child.getLayoutParams();
-        if (params == null) params = new RecyclerView.LayoutParams(width, height);
+        if (params == null) params = ((RecyclerView) dock).getLayoutManager().generateDefaultLayoutParams();
         if (params.width != width || params.height != height || child.getLayoutParams() == null) {
             params.width = width;
             params.height = height;
