@@ -1310,6 +1310,14 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         View dock = root.findViewById(R.id.browse_headers_dock);
         dock.setOnClickListener(v -> startHeadersTransitionInternal(true));
 
+        if (contextHasAmosTouch(root)) {
+            mBrowseFrame.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol) v.post(() -> resizeAmosHeaders(v, dock));
+            });
+            mBrowseFrame.post(() -> resizeAmosHeaders(mBrowseFrame, dock));
+        }
+
+
         if (mBrandColorSet) {
             mHeadersSupportFragment.setBackgroundColor(mBrandColor);
         }
@@ -1334,6 +1342,29 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         });
 
         return root;
+    }
+
+    private boolean contextHasAmosTouch(View view) {
+        return view.getContext().getPackageManager().hasSystemFeature(
+                android.content.pm.PackageManager.FEATURE_TOUCHSCREEN);
+    }
+
+    private void resizeAmosHeaders(View frame, View dock) {
+        if (frame == null || frame != mBrowseFrame || frame.getWidth() <= 0 ||
+                mHeadersSupportFragment == null || mHeadersSupportFragment.getView() == null ||
+                mScaleFrameLayout == null || isInHeadersTransition()) return;
+        int width = Math.min(Math.round(150 * frame.getResources().getDisplayMetrics().density),
+                Math.round(frame.getWidth() * 0.35f));
+        View header = mHeadersSupportFragment.getView();
+        ViewGroup.LayoutParams headerParams = header.getLayoutParams();
+        if (headerParams == null) return;
+        if (headerParams.width != width || mContainerListMarginStart != width) {
+            mContainerListMarginStart = width;
+            headerParams.width = width;
+            header.setLayoutParams(headerParams);
+            setHeadersOnScreen(mShowingHeaders);
+            expandMainFragment(!mShowingHeaders);
+        }
     }
 
     void createHeadersTransition() {
