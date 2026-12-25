@@ -171,8 +171,56 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
         ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
+        if (root instanceof android.widget.FrameLayout && root.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            addAmosControls((android.widget.FrameLayout) root);
+        }
 
         return root;
+    }
+
+    private void addAmosControls(android.widget.FrameLayout root) {
+        android.widget.LinearLayout bar = new android.widget.LinearLayout(root.getContext());
+        bar.setGravity(android.view.Gravity.CENTER);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER);
+        android.widget.ImageButton previous = amosPlayerButton(bar, R.drawable.amos_player_previous, 56, "Previous", v -> mPlaybackPresenter.onPreviousClicked());
+        android.widget.ImageButton play = amosPlayerButton(bar, R.drawable.amos_player_play, 72, "Play / pause", v -> {
+            if (getPlayWhenReady()) mPlaybackPresenter.onPauseClicked();
+            else mPlaybackPresenter.onPlayClicked();
+        });
+        amosPlayerButton(bar, R.drawable.amos_player_next, 56, "Next", v -> mPlaybackPresenter.onNextClicked());
+        bar.setVisibility(View.GONE);
+        root.addView(bar, lp);
+        // Observe the existing overlay state; stop automatically when the view detaches.
+        bar.post(new Runnable() {
+            @Override public void run() {
+                if (!bar.isAttachedToWindow()) return;
+                boolean visible = mExoPlayerController != null && isControlsShown();
+                bar.setVisibility(visible ? View.VISIBLE : View.GONE);
+                if (visible) {
+                    boolean playing = getPlayWhenReady();
+                    int icon = playing ? R.drawable.amos_player_pause : R.drawable.amos_player_play;
+                    if (!Integer.valueOf(icon).equals(play.getTag())) {
+                        play.setImageResource(icon);
+                        play.setTag(icon);
+                    }
+                }
+                bar.postDelayed(this, 200);
+            }
+        });
+    }
+
+    private android.widget.ImageButton amosPlayerButton(android.widget.LinearLayout bar, int icon, int size, String label, View.OnClickListener action) {
+        float density = bar.getResources().getDisplayMetrics().density;
+        android.widget.ImageButton button = new android.widget.ImageButton(bar.getContext());
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(Math.round(size * density), Math.round(size * density));
+        lp.setMargins(Math.round(12 * density), 0, Math.round(12 * density), 0);
+        button.setBackgroundResource(R.drawable.amos_player_button);
+        button.setImageResource(icon);
+        button.setContentDescription(label);
+        button.setFocusable(false);
+        button.setOnClickListener(action);
+        bar.addView(button, lp);
+        return button;
     }
 
     @Override
