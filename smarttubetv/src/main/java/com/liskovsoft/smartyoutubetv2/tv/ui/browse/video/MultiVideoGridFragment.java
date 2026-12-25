@@ -96,7 +96,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
     private void resizeTouchPanels(View dock) {
         if (getView() == null || getView().findViewById(R.id.browse_grid_dock) != dock ||
-                !dock.isAttachedToWindow() || getBrowseGrid1() == null || getBrowseGrid2() == null) return;
+                !androidx.core.view.ViewCompat.isAttachedToWindow(dock) || getBrowseGrid1() == null || getBrowseGrid2() == null) return;
         int dockWidth = dock.getWidth() - dock.getPaddingLeft() - dock.getPaddingRight();
         if (dockWidth <= 0) return;
         float density = dock.getResources().getDisplayMetrics().density;

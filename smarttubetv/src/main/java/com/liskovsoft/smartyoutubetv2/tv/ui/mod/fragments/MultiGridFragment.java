@@ -429,7 +429,11 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
             height = Math.max(1, dock.getHeight() - dock.getPaddingTop() - dock.getPaddingBottom()
                     - Math.round(64 * dock.getResources().getDisplayMetrics().density));
         }
-        int width = mAmosCompactPanels ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
+        int available = dock.getWidth() - dock.getPaddingLeft() - dock.getPaddingRight();
+        int left = Math.min(Math.round(240 * dock.getResources().getDisplayMetrics().density),
+                Math.round(available * 0.35f));
+        int width = available <= 0 ? ViewGroup.LayoutParams.WRAP_CONTENT :
+                mAmosCompactPanels ? available : Math.max(1, position == 0 ? left : available - left);
         ViewGroup.LayoutParams params = child.getLayoutParams();
         if (params == null) params = new RecyclerView.LayoutParams(width, height);
         if (params.width != width || params.height != height || child.getLayoutParams() == null) {
@@ -460,6 +464,13 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
             }
             container.removeAllViews();
             container.addView(panel);
+            if (container.getContext().getPackageManager().hasSystemFeature(
+                    android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+                ViewGroup.LayoutParams panelParams = panel.getLayoutParams();
+                panelParams.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                panelParams.height = ViewGroup.LayoutParams.MATCH_PARENT;
+                panel.setLayoutParams(panelParams);
+            }
         }
 
         @Override

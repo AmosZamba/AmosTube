@@ -96,6 +96,11 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
         mLastMeasuredWidth = -1;
         if (!isShorts() && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
             android.view.View grid = getBrowseGrid();
+            android.view.ViewGroup.LayoutParams params = grid.getLayoutParams();
+            if (params != null) {
+                params.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                grid.setLayoutParams(params);
+            }
             grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
                     v.post(() -> resizeMeasuredGrid(v)));
             grid.post(() -> resizeMeasuredGrid(grid));
@@ -103,7 +108,7 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
     }
 
     private void resizeMeasuredGrid(android.view.View v) {
-        if (getBrowseGrid() != v || !v.isAttachedToWindow() || getBrowseGrid().getAdapter() == null) return;
+        if (getBrowseGrid() != v || !androidx.core.view.ViewCompat.isAttachedToWindow(v) || getBrowseGrid().getAdapter() == null) return;
         int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
         if (width <= 0 || width == mLastMeasuredWidth) return;
         mLastMeasuredWidth = width;

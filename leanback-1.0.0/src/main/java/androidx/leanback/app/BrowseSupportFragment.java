@@ -1398,6 +1398,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                     }
                 }
 
+                if (mBrowseFrame != null && contextHasAmosTouch(mBrowseFrame)) {
+                    View frame = mBrowseFrame;
+                    frame.post(() -> resizeAmosHeaders(frame, frame.findViewById(R.id.browse_headers_dock)));
+                }
+
                 // Animate TitleView once header animation is complete.
                 updateTitleViewVisibility();
 

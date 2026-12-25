@@ -195,6 +195,8 @@ public abstract class BaseGridView extends RecyclerView {
 
     public void setAmosGridOrientation(boolean horizontal) {
         mLayoutManager.setOrientation(horizontal ? RecyclerView.HORIZONTAL : RecyclerView.VERTICAL);
+        mLayoutManager.setHorizontalSpacing(mLayoutManager.getHorizontalSpacing());
+        mLayoutManager.setVerticalSpacing(mLayoutManager.getVerticalSpacing());
         mLayoutManager.onRtlPropertiesChanged(getLayoutDirection());
         requestLayout();
     }
