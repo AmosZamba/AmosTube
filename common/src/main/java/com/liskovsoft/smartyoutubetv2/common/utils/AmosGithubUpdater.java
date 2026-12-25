@@ -1,7 +1,17 @@
 package com.liskovsoft.smartyoutubetv2.common.utils;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
+import android.app.Application;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import org.json.JSONArray;
@@ -90,17 +100,8 @@ public final class AmosGithubUpdater {
                 }
                 final boolean cs = "cs".equals(java.util.Locale.getDefault().getLanguage());
                 final String offer = tag + "\n\n" + (notes.length() > 2000 ? notes.substring(0, 2000) : notes);
-                CountDownLatch decision = new CountDownLatch(1);
-                AtomicBoolean accepted = new AtomicBoolean();
-                activity.runOnUiThread(() -> {
-                    if (activity.isFinishing() || (android.os.Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) { decision.countDown(); return; }
-                    new AlertDialog.Builder(activity, android.os.Build.VERSION.SDK_INT >= 21 ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Holo_Dialog).setTitle(cs ? "Nová aktualizace" : "New update")
-                            .setMessage(offer)
-                            .setNegativeButton(android.R.string.cancel, (d,w) -> decision.countDown())
-                            .setOnCancelListener(d -> decision.countDown())
-                            .setPositiveButton(cs ? "Stáhnout" : "Download", (d,w) -> { accepted.set(true); decision.countDown(); }).show();
-                });
-                if (!decision.await(2, TimeUnit.MINUTES) || !accepted.get()) return;
+                if (!confirm(activity, cs ? "Nová aktualizace" : "New update", offer,
+                        cs ? "Stáhnout" : "Download", cs)) return;
                 File[] stale = activity.getCacheDir().listFiles((dir, name) ->
                         name.startsWith("amostube-update-") && name.endsWith(".apk"));
                 if (stale != null) {
@@ -134,26 +135,140 @@ public final class AmosGithubUpdater {
                 final String title = tag;
                 final String changes = notes.length() > 2000 ? notes.substring(0, 2000) : notes;
                 final String installedName = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
-                handedOff = true;
+                if (!confirm(activity, "AmosTube " + title,
+                        (cs ? "Nainstalováno: " : "Installed: ") + installedName
+                        + (cs ? "\nNová verze: " : "\nNew: ") + title + "\n\n" + changes
+                        + (cs ? "\n\nPodpis a SHA-256 ověřeny" : "\n\nSHA-256 / signature OK"),
+                        cs ? "Nainstalovat" : "Install", cs)) return;
+                if (!AmosUpdateVerifier.verify(activity, verified, version, digest))
+                    throw new IOException("APK verification failed");
+                CountDownLatch launched = new CountDownLatch(1);
+                AtomicBoolean installed = new AtomicBoolean();
                 activity.runOnUiThread(() -> {
-                    if (activity.isFinishing() || (android.os.Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) { verified.delete(); BUSY.set(false); return; }
-                    new AlertDialog.Builder(activity, android.os.Build.VERSION.SDK_INT >= 21 ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Holo_Dialog).setTitle("AmosTube " + title)
-                            .setMessage((cs ? "Nainstalováno: " : "Installed: ") + installedName + (cs ? "\nNová verze: " : "\nNew: ") + title + "\n\n" + changes + (cs ? "\n\nPodpis a SHA-256 ověřeny" : "\n\nSHA-256 / signature OK"))
-                            .setNegativeButton(android.R.string.cancel, (d,w) -> { verified.delete(); BUSY.set(false); })
-                            .setOnCancelListener(d -> { verified.delete(); BUSY.set(false); })
-                            .setPositiveButton(cs ? "Nainstalovat" : "Install", (d,w) -> {
-                                new Thread(() -> {
-                                    if (AmosUpdateVerifier.verify(activity, verified, version, digest)) {
-                                        activity.runOnUiThread(() -> { try { Helpers.installPackage(activity, verified.getAbsolutePath()); } finally { BUSY.set(false); } });
-                                    } else { verified.delete(); BUSY.set(false); notifyUser(activity, "APK verification failed"); }
-                                }).start();
-                            }).show();
+                    synchronized (installed) {
+                        if (launched.getCount() == 0) return;
+                        try {
+                            if (usable(activity) && activity.hasWindowFocus()) {
+                                Helpers.installPackage(activity, verified.getAbsolutePath());
+                                installed.set(true);
+                            }
+                        } catch (RuntimeException e) {
+                            notifyUser(activity, "APK installation failed");
+                        } finally { launched.countDown(); }
+                    }
                 });
+                try { launched.await(15, TimeUnit.SECONDS); }
+                finally {
+                    synchronized (installed) {
+                        launched.countDown();
+                        handedOff = installed.get();
+                    }
+                }
             } catch (Exception e) {
                 if (apk != null) apk.delete();
                 notifyUser(activity, "AmosTube: kontrola aktualizace selhala");
-            } finally { if (!handedOff) BUSY.set(false); }
+            } finally { if (!handedOff && apk != null) apk.delete(); BUSY.set(false); }
         }).start();
+    }
+
+    private static boolean usable(Activity a) {
+        return !a.isFinishing() && (android.os.Build.VERSION.SDK_INT < 17 || !a.isDestroyed());
+    }
+
+    private static int dp(Activity a, int value) {
+        return Math.round(value * a.getResources().getDisplayMetrics().density);
+    }
+
+    private static boolean confirm(Activity a, String title, String message, String positive, boolean cs)
+            throws InterruptedException {
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicBoolean accepted = new AtomicBoolean();
+        AtomicBoolean expired = new AtomicBoolean();
+        Handler main = new Handler(Looper.getMainLooper());
+        final Dialog[] active = new Dialog[1];
+        Runnable close = () -> {
+            expired.set(true);
+            if (active[0] != null) active[0].dismiss();
+            done.countDown();
+        };
+        main.post(() -> {
+            if (expired.get() || !usable(a) || !a.hasWindowFocus()) { done.countDown(); return; }
+            try {
+                Dialog dialog = new Dialog(a, android.R.style.Theme_Holo_Dialog_NoActionBar);
+                active[0] = dialog;
+                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                LinearLayout panel = new LinearLayout(a);
+                panel.setOrientation(LinearLayout.VERTICAL);
+                panel.setPadding(dp(a, 16), dp(a, 12), dp(a, 16), dp(a, 12));
+                panel.setBackgroundColor(0xff202124);
+                TextView heading = new TextView(a);
+                heading.setText(title);
+                heading.setTextColor(0xffffffff);
+                heading.setTextSize(20);
+                panel.addView(heading);
+                ScrollView scroll = new ScrollView(a);
+                TextView body = new TextView(a);
+                body.setText(message);
+                body.setTextColor(0xffeeeeee);
+                body.setTextSize(16);
+                body.setPadding(0, dp(a, 8), 0, dp(a, 8));
+                scroll.addView(body);
+                panel.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+                LinearLayout buttons = new LinearLayout(a);
+                Button cancel = new Button(a);
+                cancel.setText(cs ? "Zrušit" : "Cancel");
+                Button ok = new Button(a);
+                ok.setText(positive);
+                buttons.addView(cancel, new LinearLayout.LayoutParams(0, -2, 1));
+                buttons.addView(ok, new LinearLayout.LayoutParams(0, -2, 1));
+                panel.addView(buttons, new LinearLayout.LayoutParams(-1, -2));
+                Application.ActivityLifecycleCallbacks lifecycle = new Application.ActivityLifecycleCallbacks() {
+                    public void onActivityCreated(Activity x, Bundle b) {}
+                    public void onActivityStarted(Activity x) {}
+                    public void onActivityResumed(Activity x) {}
+                    public void onActivityPaused(Activity x) { if (x == a) close.run(); }
+                    public void onActivityStopped(Activity x) { if (x == a) close.run(); }
+                    public void onActivitySaveInstanceState(Activity x, Bundle b) {}
+                    public void onActivityDestroyed(Activity x) { if (x == a) close.run(); }
+                };
+                dialog.setOnDismissListener(d -> {
+                    a.getApplication().unregisterActivityLifecycleCallbacks(lifecycle);
+                    active[0] = null;
+                    done.countDown();
+                });
+                a.getApplication().registerActivityLifecycleCallbacks(lifecycle);
+                cancel.setOnClickListener(v -> dialog.dismiss());
+                ok.setOnClickListener(v -> {
+                    if (!expired.get()) accepted.set(true);
+                    dialog.dismiss();
+                });
+                dialog.setContentView(panel);
+                dialog.setCanceledOnTouchOutside(false);
+                dialog.show();
+                Window window = dialog.getWindow();
+                if (window != null) {
+                    window.setGravity(Gravity.CENTER);
+                    Runnable resize = () -> {
+                        android.graphics.Rect bounds = new android.graphics.Rect();
+                        a.getWindow().getDecorView().getWindowVisibleDisplayFrame(bounds);
+                        window.setLayout(Math.min(dp(a, 560), Math.max(dp(a, 200), bounds.width() - dp(a, 24))),
+                                Math.min(dp(a, 440), Math.max(dp(a, 120), bounds.height() - dp(a, 24))));
+                    };
+                    resize.run();
+                    panel.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
+                        if (dialog.isShowing() && (r-l != or-ol || b-t != ob-ot)) resize.run();
+                    });
+                }
+                ok.requestFocus();
+            } catch (RuntimeException e) { close.run(); }
+        });
+        try {
+            if (!done.await(2, TimeUnit.MINUTES)) return false;
+            return accepted.get() && !expired.get();
+        } finally {
+            expired.set(true);
+            main.post(close);
+        }
     }
 
     private static void notifyUser(Activity a, String message) {
