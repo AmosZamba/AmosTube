@@ -50,6 +50,11 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
 
     public void start(boolean forceCheck) {
         mIsForceCheck = forceCheck;
+        if (mUpdateManifestUrls.length == 0) {
+            if (forceCheck) Utils.openLink(getContext(), Utils.toQrCodeLink(getContext().getString(R.string.releases_url)));
+            onFinish();
+            return;
+        }
 
         if (forceCheck) {
             LoadingManager.showLoading(getContext(), true);
