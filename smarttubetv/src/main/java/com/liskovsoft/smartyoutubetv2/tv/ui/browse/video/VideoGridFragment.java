@@ -99,7 +99,7 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
                     if (width <= 0) return;
                     int spacing = v.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
                     float target = v.getResources().getDimensionPixelSize(R.dimen.card_width) * mVideoGridScale;
-                    int columns = Math.max(1, (int) ((width + spacing) / Math.max(1, target + spacing)));
+                    int columns = GridFragmentHelper.touchGridColumns(width, spacing, target);
                     mCardPresenter.setTouchGridDimensions(width, columns);
                     getGridPresenter().setNumberOfColumns(columns);
                     getBrowseGrid().setNumColumns(columns);

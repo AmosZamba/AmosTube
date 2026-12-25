@@ -69,7 +69,7 @@ public class SettingsCardPresenter extends Presenter {
             int screen = parent.getWidth() > 0 ? parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight() : com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(context, context.getResources().getDisplayMetrics().widthPixels);
             int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
             int columns = touchColumns(context, screen);
-            int width = Math.max(1, (int) (screen * 0.88f - (columns - 1) * spacing) / columns);
+            int width = com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchCardWidth((int) (screen * 0.88f), spacing, columns);
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
             bg.setColor(0xff252b33);
             bg.setCornerRadius(16 * density);
@@ -135,7 +135,7 @@ public class SettingsCardPresenter extends Presenter {
             View parent = viewHolder.view.getParent() instanceof View ? (View) viewHolder.view.getParent() : null;
             int screen = parent instanceof androidx.leanback.widget.VerticalGridView && parent.getWidth() > 0 ? parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight() : com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(ctx, ctx.getResources().getDisplayMetrics().widthPixels);
             int columns = touchColumns(ctx, screen);
-            int width = Math.max(1, (int) (screen * 0.88f - (columns - 1) * spacing) / columns);
+            int width = com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchCardWidth((int) (screen * 0.88f), spacing, columns);
             ViewGroup.LayoutParams params = viewHolder.view.getLayoutParams();
             if (params != null) {
                 params.width = width;

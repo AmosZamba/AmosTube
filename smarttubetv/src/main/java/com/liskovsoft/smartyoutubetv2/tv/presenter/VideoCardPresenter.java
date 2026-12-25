@@ -204,7 +204,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         mHeight = dimens.second;
         if (mTouchGridWidth > 0 && mTouchGridColumns > 0) {
             int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
-            int width = Math.max(1, (mTouchGridWidth - spacing * (mTouchGridColumns - 1)) / mTouchGridColumns);
+            int width = GridFragmentHelper.touchCardWidth(mTouchGridWidth, spacing, mTouchGridColumns);
             mHeight = Math.max(1, Math.round((float) mHeight * width / Math.max(1, mWidth)));
             mWidth = width;
         }

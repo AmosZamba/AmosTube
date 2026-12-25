@@ -19,6 +19,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class GridFragmentHelper {
+
+    public static int touchGridColumns(int width, int spacing, float targetWidth) {
+        return Math.max(1, (int) ((Math.max(1, width) + Math.max(0, spacing))
+                / Math.max(1, targetWidth + Math.max(0, spacing))));
+    }
+
+    public static int touchCardWidth(int width, int spacing, int columns) {
+        int count = Math.max(1, columns);
+        return Math.max(1, (Math.max(1, width) - Math.max(0, spacing) * (count - 1)) / count);
+    }
+
     private static final Map<Integer, Pair<Integer, Integer>> sCardDimensPx = new HashMap<>();
     private static final Map<Integer, Float> sMaxColsNum = new HashMap<>();
     private static final Runnable sInvalidate = GridFragmentHelper::invalidate;

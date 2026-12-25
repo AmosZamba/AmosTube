@@ -114,7 +114,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         mLastTouchPanelWidth = width;
         int spacing = dock.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
         float target = dock.getResources().getDimensionPixelSize(R.dimen.card_width) * mVideoGridScale;
-        int columns = Math.max(1, (int) ((width + spacing) / Math.max(1, target + spacing)));
+        int columns = GridFragmentHelper.touchGridColumns(width, spacing, target);
         ((VideoCardPresenter) mCardPresenter2).setTouchGridDimensions(width, columns);
         getGridPresenter2().setNumberOfColumns(columns);
         getBrowseGrid2().setNumColumns(columns);
