@@ -635,7 +635,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mControlsVh.view.setVisibility(View.VISIBLE);
                     mSecondaryControlsVh.view.setVisibility(View.VISIBLE);
                     mDescriptionViewHolder.view.setVisibility(View.VISIBLE);
-                    mAdditionalInfo.setVisibility(View.VISIBLE);
+                    mAdditionalInfo.setVisibility(mAdditionalInfo.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) ? View.GONE : View.VISIBLE);
                     //mTimeInfo.setVisibility(View.VISIBLE);
                     // Don't set to GONE or carousel will crash (can't properly calculate length)
                     mThumbsBarWrapper.setVisibility(View.INVISIBLE);
