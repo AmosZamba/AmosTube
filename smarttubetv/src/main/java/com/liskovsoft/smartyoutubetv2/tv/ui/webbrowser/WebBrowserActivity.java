@@ -18,6 +18,12 @@ public class WebBrowserActivity extends LeanbackActivity {
         // WebBrowserFragment is not a Fragment: ClassCastException or Fragment.InstantiationException
         try {
             setContentView(R.layout.fragment_webbrowser);
+        android.view.View nav = findViewById(R.id.amos_navigation_header);
+        if (nav != null) {
+            nav.setVisibility(android.view.View.VISIBLE);
+            nav.findViewById(R.id.amos_back).setOnClickListener(v -> onBackPressed());
+            nav.findViewById(R.id.amos_close).setOnClickListener(v -> finishReally());
+        }
         } catch (Exception e) {
             e.printStackTrace();
             MessageHelpers.showMessage(this, e.getMessage());
