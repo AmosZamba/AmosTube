@@ -78,12 +78,12 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         mLastTouchPanelWidth = -1;
-
+        mCompactChannels = null;
         removePadding();
         if (view.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
             View dock = view.findViewById(R.id.browse_grid_dock);
             View.OnLayoutChangeListener resize = (v, l, t, r, b, ol, ot, or, ob) -> {
-                if (r - l != or - ol) dock.post(() -> resizeTouchPanels(dock));
+                if (r - l != or - ol || b - t != ob - ot) dock.post(() -> resizeTouchPanels(dock));
             };
             dock.addOnLayoutChangeListener(resize);
             getBrowseGrid1().addOnLayoutChangeListener(resize);
@@ -91,11 +91,24 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         }
     }
 
+    private Boolean mCompactChannels;
     private int mLastTouchPanelWidth = -1;
 
     private void resizeTouchPanels(View dock) {
         if (!dock.isAttachedToWindow() || getBrowseGrid1() == null || getBrowseGrid2() == null) return;
-        int available = dock.getWidth() - dock.getPaddingLeft() - dock.getPaddingRight() - getBrowseGrid1().getWidth();
+        int dockWidth = dock.getWidth() - dock.getPaddingLeft() - dock.getPaddingRight();
+        if (dockWidth <= 0) return;
+        float density = dock.getResources().getDisplayMetrics().density;
+        boolean compact = dockWidth / density < 600;
+        if (mCompactChannels == null || mCompactChannels != compact) {
+            mCompactChannels = compact;
+            ((androidx.leanback.widget.BaseGridView) dock).setAmosGridOrientation(!compact);
+            getBrowseGrid1().setAmosGridOrientation(compact);
+            getBrowseGrid1().setNumColumns(1);
+            mLastTouchPanelWidth = -1;
+        }
+        setAmosCompactPanels(compact);
+        int available = dockWidth - (compact ? 0 : getBrowseGrid1().getWidth());
         int width = available - getBrowseGrid2().getPaddingLeft() - getBrowseGrid2().getPaddingRight();
         if (width <= 0 || width == mLastTouchPanelWidth) return;
         mLastTouchPanelWidth = width;

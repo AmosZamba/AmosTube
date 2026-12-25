@@ -193,6 +193,13 @@ public abstract class BaseGridView extends RecyclerView {
 
     final GridLayoutManager mLayoutManager;
 
+    public void setAmosGridOrientation(boolean horizontal) {
+        mLayoutManager.setOrientation(horizontal ? RecyclerView.HORIZONTAL : RecyclerView.VERTICAL);
+        mLayoutManager.onRtlPropertiesChanged(getLayoutDirection());
+        requestLayout();
+    }
+
+
     /**
      * Animate layout changes from a child resizing or adding/removing a child.
      */
