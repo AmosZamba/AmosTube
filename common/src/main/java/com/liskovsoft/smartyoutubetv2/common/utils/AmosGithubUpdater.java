@@ -93,8 +93,8 @@ public final class AmosGithubUpdater {
                 CountDownLatch decision = new CountDownLatch(1);
                 AtomicBoolean accepted = new AtomicBoolean();
                 activity.runOnUiThread(() -> {
-                    if (activity.isFinishing() || activity.isDestroyed()) { decision.countDown(); return; }
-                    new AlertDialog.Builder(activity).setTitle(cs ? "Nová aktualizace" : "New update")
+                    if (activity.isFinishing() || (android.os.Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) { decision.countDown(); return; }
+                    new AlertDialog.Builder(activity, android.os.Build.VERSION.SDK_INT >= 21 ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Holo_Dialog).setTitle(cs ? "Nová aktualizace" : "New update")
                             .setMessage(offer)
                             .setNegativeButton(android.R.string.cancel, (d,w) -> decision.countDown())
                             .setOnCancelListener(d -> decision.countDown())
@@ -136,12 +136,12 @@ public final class AmosGithubUpdater {
                 final String installedName = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
                 handedOff = true;
                 activity.runOnUiThread(() -> {
-                    if (activity.isFinishing() || activity.isDestroyed()) { verified.delete(); BUSY.set(false); return; }
-                    new AlertDialog.Builder(activity).setTitle("AmosTube " + title)
-                            .setMessage("Installed: " + installedName + "\nNew: " + title + "\n\n" + changes + "\n\nSHA-256 / signature OK")
+                    if (activity.isFinishing() || (android.os.Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) { verified.delete(); BUSY.set(false); return; }
+                    new AlertDialog.Builder(activity, android.os.Build.VERSION.SDK_INT >= 21 ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Holo_Dialog).setTitle("AmosTube " + title)
+                            .setMessage((cs ? "Nainstalováno: " : "Installed: ") + installedName + (cs ? "\nNová verze: " : "\nNew: ") + title + "\n\n" + changes + (cs ? "\n\nPodpis a SHA-256 ověřeny" : "\n\nSHA-256 / signature OK"))
                             .setNegativeButton(android.R.string.cancel, (d,w) -> { verified.delete(); BUSY.set(false); })
                             .setOnCancelListener(d -> { verified.delete(); BUSY.set(false); })
-                            .setPositiveButton(android.R.string.ok, (d,w) -> {
+                            .setPositiveButton(cs ? "Nainstalovat" : "Install", (d,w) -> {
                                 new Thread(() -> {
                                     if (AmosUpdateVerifier.verify(activity, verified, version, digest)) {
                                         activity.runOnUiThread(() -> { try { Helpers.installPackage(activity, verified.getAbsolutePath()); } finally { BUSY.set(false); } });
