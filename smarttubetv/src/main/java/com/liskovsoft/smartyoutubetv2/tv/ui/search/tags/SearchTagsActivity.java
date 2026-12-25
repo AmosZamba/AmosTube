@@ -15,6 +15,12 @@ public class SearchTagsActivity extends LeanbackActivity {
         setContentView(R.layout.fragment_search_tags);
         mFragment = (SearchTagsFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.search_tags_fragment);
+        getWindow().getDecorView().post(() -> {
+            android.view.View back = findViewById(R.id.amos_back);
+            android.view.View close = findViewById(R.id.amos_close);
+            if (back != null) back.setOnClickListener(v -> onBackPressed());
+            if (close != null) close.setOnClickListener(v -> finishReally());
+        });
     }
 
     @Override
