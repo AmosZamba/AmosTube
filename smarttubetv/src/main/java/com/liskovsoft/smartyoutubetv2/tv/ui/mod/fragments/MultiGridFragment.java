@@ -450,7 +450,10 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             View panel = position == 0 ? mGridViewHolder1.view : mGridViewHolder2.view;
             FrameLayout container = (FrameLayout) holder.itemView;
-            sizeAmosPanel(container, position, (View) getView().findViewById(R.id.browse_grid_dock));
+            if (getView() != null && container.getContext().getPackageManager().hasSystemFeature(
+                    android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+                sizeAmosPanel(container, position, getView().findViewById(R.id.browse_grid_dock));
+            }
             if (panel.getParent() == container) return;
             if (panel.getParent() instanceof ViewGroup) {
                 ((ViewGroup) panel.getParent()).removeView(panel);
