@@ -329,6 +329,22 @@ public class ScreensaverManagerTest {
         assertFalse(isDimOverlayVisible(activity));
     }
 
+    @Test
+    public void neverTimeoutKeepsForegroundBrightAndReleasesOnSuspend() {
+        HostActivity activity = Robolectric.buildActivity(HostActivity.class).setup().get();
+        configurePrefs(activity);
+        GeneralData.instance(activity).setScreensaverTimeoutMs(GeneralData.SCREENSAVER_TIMEOUT_NEVER);
+        PlayerTweaksData.instance(activity).setScreenOffTimeoutEnabled(false);
+        ScreensaverManager manager = new ScreensaverManager(activity);
+        drainImmediateTasks();
+        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS + 1000L);
+        assertTrue(isScreensaverSuppressed(activity));
+        assertFalse(isDimOverlayVisible(activity));
+        manager.suspend();
+        drainImmediateTasks();
+        assertFalse(isScreensaverSuppressed(activity));
+    }
+
     private static void configurePrefs(Activity activity) {
         GeneralData generalData = GeneralData.instance(activity);
         generalData.setScreensaverTimeoutMs((int) DIM_TIMEOUT_MS);

@@ -277,6 +277,11 @@ public class ScreensaverManager {
             return;
         }
 
+        if (!mIsSuspended && mMode == MODE_SCREENSAVER && getGeneralData().getScreensaverTimeoutMs() == GeneralData.SCREENSAVER_TIMEOUT_NEVER && activity.getWindow().getDecorView().hasWindowFocus()) {
+            Helpers.disableScreensaver(activity);
+            return;
+        }
+
         if (sLockInstance) {
             Helpers.enableScreensaver(activity);
             return;
