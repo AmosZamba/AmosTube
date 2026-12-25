@@ -150,6 +150,18 @@ android {
 
     // gradle 4.6 migration: disable dimensions mechanism
     // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
+    // Shared AmosTube tablet UI; branding remains flavor-specific.
+    sourceSets {
+        stbeta {
+            manifest.srcFile 'src/amosShared/AndroidManifest.xml'
+            res.srcDirs = ['src/stbeta/res', 'src/amosShared/res']
+        }
+        ststable {
+            manifest.srcFile 'src/amosShared/AndroidManifest.xml'
+            res.srcDirs = ['src/ststable/res', 'src/amosShared/res']
+        }
+    }
+
     flavorDimensions "default"
 
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together

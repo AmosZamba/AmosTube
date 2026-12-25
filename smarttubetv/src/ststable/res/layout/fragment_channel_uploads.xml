@@ -1,9 +1,0 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-<include layout="@layout/amos_navigation_header"/>
-<fragment
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/channel_uploads_fragment"
-    android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsFragment"
-    android:layout_width="match_parent"
-    android:layout_height="0dp" android:layout_weight="1" />
-</LinearLayout>
