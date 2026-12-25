@@ -83,14 +83,34 @@ public class SettingsCardPresenter extends Presenter {
             textView.setTextColor(0xffeaf2fa);
             ImageView image = container.findViewById(R.id.settings_image);
             image.setColorFilter(0xff9bd5f5);
-            image.getLayoutParams().width = Math.round(56 * density);
-            image.getLayoutParams().height = Math.round(56 * density);
+            sizeTouchContent(container, width);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             container.setOnFocusChangeListener((v, focused) -> {
                 bg.setStroke((int) (2 * density), focused ? 0xff9bd5f5 : 0xff252b33);
             });
         }
         return new ViewHolder(container);
+    }
+
+    private static void sizeTouchContent(View card, int width) {
+        float density = card.getResources().getDisplayMetrics().density;
+        int height = Math.max(Math.round(140 * density), Math.round(width * 0.64f));
+        int iconSize = Math.round(Math.max(48 * density, Math.min(76 * density, height * 0.43f)));
+        android.widget.LinearLayout root = (android.widget.LinearLayout) card;
+        root.setGravity(android.view.Gravity.CENTER);
+        ImageView image = card.findViewById(R.id.settings_image);
+        android.widget.LinearLayout.LayoutParams ip = (android.widget.LinearLayout.LayoutParams) image.getLayoutParams();
+        ip.width = ip.height = iconSize;
+        ip.setMargins(0, 0, 0, Math.round(8 * density));
+        image.setLayoutParams(ip);
+        TextView label = card.findViewById(R.id.settings_title);
+        android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) label.getLayoutParams();
+        lp.width = width;
+        label.setTextSize(width / density >= 220 ? 19 : 17);
+        label.setPadding(Math.round(4 * density), 0, Math.round(4 * density), 0);
+        label.setGravity(android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+        lp.height = label.getLineHeight() * 2 + Math.round(4 * density);
+        label.setLayoutParams(lp);
     }
 
     public static int touchColumns(Context context) {
@@ -118,7 +138,7 @@ public class SettingsCardPresenter extends Presenter {
                 params.height = Math.max((int) (140 * density), (int) (width * 0.64f));
                 viewHolder.view.setLayoutParams(params);
             }
-            textView.getLayoutParams().width = width;
+            sizeTouchContent(viewHolder.view, width);
         }
         textView.setText(settingsItem.title);
 

@@ -121,9 +121,10 @@ public class ScreensaverManager {
         Log.d(TAG, "Enable screensaver");
 
         disable();
-        int delayMs = getGeneralData().getScreensaverTimeoutMs() == GeneralData.SCREENSAVER_TIMEOUT_NEVER ?
-                10_000 :
-                getGeneralData().getScreensaverTimeoutMs();
+        if (getGeneralData().getScreensaverTimeoutMs() == GeneralData.SCREENSAVER_TIMEOUT_NEVER) {
+            return;
+        }
+        int delayMs = getGeneralData().getScreensaverTimeoutMs();
         Utils.postDelayed(mDimScreen, delayMs);
     }
 
