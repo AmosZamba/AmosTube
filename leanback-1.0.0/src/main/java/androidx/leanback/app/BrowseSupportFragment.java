@@ -1193,7 +1193,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 .getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top));
         ta.recycle();
         if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
-            mContainerListMarginStart = Math.round(150 * context.getResources().getDisplayMetrics().density);
+            mContainerListMarginStart = Math.min(Math.round(150 * context.getResources().getDisplayMetrics().density), Math.round(context.getResources().getDisplayMetrics().widthPixels * 0.35f));
         }
 
         readArguments(getArguments());

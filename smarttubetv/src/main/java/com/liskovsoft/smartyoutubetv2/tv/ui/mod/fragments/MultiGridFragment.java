@@ -416,11 +416,14 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            if (position == 0) {
-                ((FrameLayout) holder.itemView).addView(mGridViewHolder1.view);
-            } else if (position == 1) {
-                ((FrameLayout) holder.itemView).addView(mGridViewHolder2.view);
+            View panel = position == 0 ? mGridViewHolder1.view : mGridViewHolder2.view;
+            FrameLayout container = (FrameLayout) holder.itemView;
+            if (panel.getParent() == container) return;
+            if (panel.getParent() instanceof ViewGroup) {
+                ((ViewGroup) panel.getParent()).removeView(panel);
             }
+            container.removeAllViews();
+            container.addView(panel);
         }
 
         @Override
