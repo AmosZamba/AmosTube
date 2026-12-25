@@ -162,6 +162,8 @@ android {
         }
         ststable {
             applicationId "eu.haamos.amostube"
+            versionCode 2494
+            versionName "1.1.0"
             targetSdkVersion project.properties.compileSdkVersion
         }
         stfdroid {

@@ -9,7 +9,7 @@ public class SignInActivity extends LeanbackActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        boolean beta = "eu.haamos.amostube.beta".equals(getPackageName());
+        boolean beta = ("eu.haamos.amostube.beta".equals(getPackageName()) || "eu.haamos.amostube".equals(getPackageName()));
         if (beta) {
             setContentView(com.liskovsoft.smartyoutubetv2.tv.R.layout.amos_add_device);
             android.view.View nav = findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.amos_navigation_header);

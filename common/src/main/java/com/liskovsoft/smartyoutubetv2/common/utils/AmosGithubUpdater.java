@@ -79,9 +79,19 @@ public final class AmosGithubUpdater {
                 for (int i = 0; i < releases.length(); i++) {
                     JSONObject r = releases.getJSONObject(i);
                     String t = r.optString("tag_name");
-                    if (r.optBoolean("draft") || !r.optBoolean("prerelease") || !t.matches("v1\\.1\\.0-beta\\.[0-9]{1,5}")) continue;
-                    int n = Integer.parseInt(t.substring(t.lastIndexOf('.') + 1));
-                    if (n < 4 || 2485 + n <= best) continue;
+                    boolean beta = "eu.haamos.amostube.beta".equals(activity.getPackageName());
+                    if (r.optBoolean("draft") || r.optBoolean("prerelease") != beta) continue;
+                    int candidate;
+                    if (beta) {
+                        if (!t.matches("v1\\.1\\.0-beta\\.[0-9]{1,5}")) continue;
+                        int n = Integer.parseInt(t.substring(t.lastIndexOf('.') + 1));
+                        if (n < 4) continue;
+                        candidate = 2485 + n;
+                    } else {
+                        if (!t.matches("v1\\.1\\.[0-9]{1,3}")) continue;
+                        candidate = 2494 + Integer.parseInt(t.substring(t.lastIndexOf('.') + 1));
+                    }
+                    if (candidate <= best) continue;
                     String name = "AmosTube-" + t.substring(1) + "-arm64-v8a.apk";
                     JSONArray assets = r.getJSONArray("assets");
                     for (int j = 0; j < assets.length(); j++) {
@@ -90,12 +100,12 @@ public final class AmosGithubUpdater {
                         String expected = BASE + t + "/" + name;
                         if (name.equals(a.optString("name")) && expected.equals(a.optString("browser_download_url"))
                                 && d.matches("sha256:[0-9a-f]{64}")) {
-                            best = 2485 + n; url = expected; hash = d.substring(7); tag = t; notes = r.optString("body"); size = a.optLong("size");
+                            best = candidate; url = expected; hash = d.substring(7); tag = t; notes = r.optString("body"); size = a.optLong("size");
                         }
                     }
                 }
                 if (url == null) {
-                    notifyUser(activity, "AmosTube: žádná novější Beta");
+                    notifyUser(activity, "AmosTube: žádná novější verze");
                     return;
                 }
                 final boolean cs = "cs".equals(java.util.Locale.getDefault().getLanguage());

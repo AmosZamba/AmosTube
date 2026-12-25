@@ -9,18 +9,20 @@ import java.io.FileInputStream;
 import java.security.MessageDigest;
 
 public final class AmosUpdateVerifier {
-    private static final String PACKAGE = "eu.haamos.amostube.beta";
+    private static final String BETA = "eu.haamos.amostube.beta";
+    private static final String STABLE = "eu.haamos.amostube";
     private static final String CERT = "81190d6bd62a31c6b0533e2427dbae060bd57368c4fe35ffd8c6148d25f4814a";
     private AmosUpdateVerifier() {}
 
     public static boolean verify(Context context, File apk, int expectedVersion, String expectedHash) {
         try {
-            if (!PACKAGE.equals(context.getPackageName()) || !apk.isFile()
+            String pkg = context.getPackageName();
+            if ((!BETA.equals(pkg) && !STABLE.equals(pkg)) || !apk.isFile()
                     || expectedHash == null || !expectedHash.matches("[0-9a-fA-F]{64}")) return false;
             PackageManager pm = context.getPackageManager();
-            PackageInfo installed = pm.getPackageInfo(PACKAGE, 0);
+            PackageInfo installed = pm.getPackageInfo(pkg, 0);
             PackageInfo candidate = pm.getPackageArchiveInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNATURES);
-            if (candidate == null || !PACKAGE.equals(candidate.packageName)
+            if (candidate == null || !pkg.equals(candidate.packageName)
                     || candidate.versionCode != expectedVersion || candidate.versionCode <= installed.versionCode
                     || candidate.signatures == null || candidate.signatures.length != 1) return false;
             Signature signer = candidate.signatures[0];

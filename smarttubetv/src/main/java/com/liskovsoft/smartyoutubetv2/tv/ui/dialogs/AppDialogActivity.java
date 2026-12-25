@@ -64,7 +64,7 @@ public class AppDialogActivity extends MotherActivity {
         // So, to fix the problem, set orientation here instead of manifest
         // More info: https://stackoverflow.com/questions/48072438/java-lang-illegalstateexception-only-fullscreen-opaque-activities-can-request-o
         if (VERSION.SDK_INT != 26) {
-            setRequestedOrientation("eu.haamos.amostube.beta".equals(getPackageName()) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+            setRequestedOrientation(("eu.haamos.amostube.beta".equals(getPackageName()) || "eu.haamos.amostube".equals(getPackageName())) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         }
     }
 

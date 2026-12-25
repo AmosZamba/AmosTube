@@ -714,7 +714,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     private final ObjectAdapter.DataObserver mAmosHeaderObserver = new ObjectAdapter.DataObserver() {
         @Override public void onChanged() {
             View frame = mBrowseFrame;
-            if (frame != null && "eu.haamos.amostube.beta".equals(frame.getContext().getPackageName()) && contextHasAmosTouch(frame)) {
+            if (frame != null && ("eu.haamos.amostube.beta".equals(frame.getContext().getPackageName()) || "eu.haamos.amostube".equals(frame.getContext().getPackageName())) && contextHasAmosTouch(frame)) {
                 frame.post(() -> resizeAmosHeaders(frame, frame.findViewById(R.id.browse_headers_dock)));
             }
         }
@@ -1368,7 +1368,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 mScaleFrameLayout == null || isInHeadersTransition()) return;
         float density = frame.getResources().getDisplayMetrics().density;
         int width = Math.min(Math.round(150 * density), Math.round(frame.getWidth() * 0.35f));
-        if ("eu.haamos.amostube.beta".equals(frame.getContext().getPackageName())) {
+        if (("eu.haamos.amostube.beta".equals(frame.getContext().getPackageName()) || "eu.haamos.amostube".equals(frame.getContext().getPackageName()))) {
             android.widget.TextView label = new android.widget.TextView(frame.getContext());
             int layout = frame.getResources().getIdentifier("icon_header_item", "layout", frame.getContext().getPackageName());
             int labelId = frame.getResources().getIdentifier("header_label", "id", frame.getContext().getPackageName());

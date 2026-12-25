@@ -51,7 +51,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     public void start(boolean forceCheck) {
         mIsForceCheck = forceCheck;
 
-        if ("eu.haamos.amostube.beta".equals(getContext().getPackageName())) {
+        if ("eu.haamos.amostube.beta".equals(getContext().getPackageName()) || "eu.haamos.amostube".equals(getContext().getPackageName())) {
             if (forceCheck && getContext() instanceof android.app.Activity) {
                 com.liskovsoft.smartyoutubetv2.common.utils.AmosGithubUpdater.check((android.app.Activity) getContext());
             }
