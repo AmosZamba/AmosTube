@@ -63,6 +63,8 @@ public class SettingsCardPresenter extends Presenter {
         });
 
         if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            // Keep D-pad focus, but do not consume the first tap acquiring focus.
+            container.setFocusableInTouchMode(false);
             float density = context.getResources().getDisplayMetrics().density;
             int screen = com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(context, context.getResources().getDisplayMetrics().widthPixels);
             int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
