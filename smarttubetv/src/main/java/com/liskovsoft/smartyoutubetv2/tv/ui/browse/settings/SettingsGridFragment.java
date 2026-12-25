@@ -76,6 +76,11 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
                 if (r - l != or - ol && r > l) {
                     v.post(() -> {
                         if (getBrowseGrid() == v && v.isAttachedToWindow() && getBrowseGrid().getAdapter() != null) {
+                            int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
+                            if (width <= 0) return;
+                            int columns = SettingsCardPresenter.touchColumns(v.getContext(), width);
+                            getGridPresenter().setNumberOfColumns(columns);
+                            getBrowseGrid().setNumColumns(columns);
                             getBrowseGrid().getAdapter().notifyDataSetChanged();
                         }
                     });

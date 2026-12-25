@@ -89,6 +89,27 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
     }
 
     @Override
+    public void onViewCreated(android.view.View view, Bundle state) {
+        super.onViewCreated(view, state);
+        if (!isShorts() && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
+            getBrowseGrid().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol && r > l) v.post(() -> {
+                    if (getBrowseGrid() != v || !v.isAttachedToWindow()) return;
+                    int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
+                    if (width <= 0) return;
+                    int spacing = v.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+                    float target = v.getResources().getDimensionPixelSize(R.dimen.card_width) * mVideoGridScale;
+                    int columns = Math.max(1, (int) ((width + spacing) / Math.max(1, target + spacing)));
+                    mCardPresenter.setTouchGridDimensions(width, columns);
+                    getGridPresenter().setNumberOfColumns(columns);
+                    getBrowseGrid().setNumColumns(columns);
+                    if (getBrowseGrid().getAdapter() != null) getBrowseGrid().getAdapter().notifyDataSetChanged();
+                });
+            });
+        }
+    }
+
+    @Override
     public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
         if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
