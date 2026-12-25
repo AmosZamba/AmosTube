@@ -183,15 +183,16 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         bar.setGravity(android.view.Gravity.CENTER);
         android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER);
         lp.bottomMargin = Math.round(100 * root.getResources().getDisplayMetrics().density);
-        android.widget.ImageButton previous = amosPlayerButton(bar, R.drawable.amos_player_previous, 56, getString(R.string.action_previous), v -> mPlaybackPresenter.onPreviousClicked());
+        android.widget.ImageButton previous = amosPlayerButton(bar, R.drawable.amos_player_previous, 56, getString(R.string.action_previous), v -> skipAmosVideo(false));
         android.widget.ImageButton play = amosPlayerButton(bar, R.drawable.amos_player_play, 72, getString(R.string.action_play_pause), v -> {
             if (mPlayerGlue == null) return;
             if (getPlayWhenReady()) mPlayerGlue.pause();
             else mPlayerGlue.play();
         });
-        amosPlayerButton(bar, R.drawable.amos_player_next, 56, getString(R.string.action_next), v -> mPlaybackPresenter.onNextClicked());
+        amosPlayerButton(bar, R.drawable.amos_player_next, 56, getString(R.string.action_next), v -> skipAmosVideo(true));
         bar.setVisibility(View.GONE);
-        root.addView(bar, lp);
+        android.widget.FrameLayout overlay = new android.widget.FrameLayout(root.getContext());
+        overlay.addView(bar, lp);
         android.widget.LinearLayout nav = new android.widget.LinearLayout(root.getContext());
         nav.setGravity(android.view.Gravity.CENTER_VERTICAL);
         android.widget.FrameLayout.LayoutParams navParams = new android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.TOP);
@@ -206,13 +207,24 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         nav.addView(spacer, new android.widget.LinearLayout.LayoutParams(0, 1, 1));
         amosPlayerButton(nav, R.drawable.amos_close, 48, "Zavřít", v -> finishReally());
         nav.setVisibility(View.GONE);
-        root.addView(nav, navParams);
+        overlay.addView(nav, navParams);
+        overlay.setVisibility(View.GONE);
+        root.addView(overlay, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        mAmosOverlay = overlay;
         mAmosNav = nav;
         mAmosBar = bar;
         mAmosPlay = play;
         updateAmosControls();
     }
 
+    private void skipAmosVideo(boolean next) {
+        hideControlsOverlay(false);
+        setPlayerRowIndex(0);
+        if (next) mPlaybackPresenter.onNextClicked();
+        else mPlaybackPresenter.onPreviousClicked();
+    }
+
+    private android.widget.FrameLayout mAmosOverlay;
     private android.widget.LinearLayout mAmosBar;
     private android.widget.LinearLayout mAmosNav;
     private android.widget.ImageButton mAmosPlay;
@@ -223,12 +235,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private void updateAmosControls() {
         if (mAmosBar == null) return;
         boolean visible = mExoPlayerController != null && isResumed() && !isInPIPMode() && isControlsShown();
+        if (mAmosOverlay != null) mAmosOverlay.setVisibility(visible ? View.VISIBLE : View.GONE);
         mAmosBar.setVisibility(visible ? View.VISIBLE : View.GONE);
         if (mAmosNav != null) mAmosNav.setVisibility(visible ? View.VISIBLE : View.GONE);
         if (visible) mAmosPlay.setImageResource(getPlayWhenReady() ? R.drawable.amos_player_pause : R.drawable.amos_player_play);
     }
 
     @Override public void onDestroyView() {
+        mAmosOverlay = null;
         mAmosBar = null;
         mAmosNav = null;
         mAmosPlay = null;
@@ -242,6 +256,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         lp.setMargins(Math.round(12 * density), 0, Math.round(12 * density), 0);
         button.setBackgroundResource(R.drawable.amos_player_button);
         button.setImageResource(icon);
+        button.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        int inset = Math.round(size * density * 0.23f);
+        button.setPadding(inset, inset, inset, inset);
         button.setContentDescription(label);
         button.setFocusable(false);
         button.setOnClickListener(action);
@@ -325,6 +342,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         showHideWidgets(false); // PIP mode fix
+        if (mAmosOverlay != null) mAmosOverlay.setVisibility(View.GONE);
         if (mAmosBar != null) mAmosBar.setVisibility(View.GONE);
         if (mAmosNav != null) mAmosNav.setVisibility(View.GONE);
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, false); // Disable focus in PIP
@@ -1329,6 +1347,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void hideControlsOverlay(boolean runAnimation) {
         super.hideControlsOverlay(mIsUIAnimationsEnabled);
+        if (mAmosOverlay != null) mAmosOverlay.setVisibility(View.GONE);
         if (mAmosBar != null) mAmosBar.setVisibility(View.GONE);
         if (mAmosNav != null) mAmosNav.setVisibility(View.GONE);
 
@@ -1389,6 +1408,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         showOverlay(show);
 
         setPlayerRowIndex(0);
+        updateAmosControls();
     }
 
     @Override

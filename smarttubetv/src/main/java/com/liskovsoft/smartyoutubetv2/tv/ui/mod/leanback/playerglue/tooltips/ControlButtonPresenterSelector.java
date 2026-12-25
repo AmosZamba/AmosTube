@@ -106,6 +106,15 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             ActionViewHolder vh = (ActionViewHolder) viewHolder;
 
             vh.mIcon.setImageDrawable(action.getIcon());
+            if (vh.view.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+                vh.mFocusableView.setBackgroundResource(com.liskovsoft.smartyoutubetv2.tv.R.drawable.amos_player_button);
+                vh.mIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                vh.mIcon.setPadding(0, 0, 0, 0);
+                float density = vh.view.getResources().getDisplayMetrics().density;
+                android.view.ViewGroup.LayoutParams iconParams = vh.mIcon.getLayoutParams();
+                iconParams.width = iconParams.height = Math.round(24 * density);
+                vh.mIcon.setLayoutParams(iconParams);
+            }
             if (action instanceof PaddingAction) {
                 int padding = ((PaddingAction) action).getPadding();
                 if (padding > 0) {
