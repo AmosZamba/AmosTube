@@ -101,14 +101,14 @@ public class SettingsCardPresenter extends Presenter {
         ImageView image = card.findViewById(R.id.settings_image);
         android.widget.LinearLayout.LayoutParams ip = (android.widget.LinearLayout.LayoutParams) image.getLayoutParams();
         ip.width = ip.height = iconSize;
-        ip.setMargins(0, 0, 0, Math.round(8 * density));
+        ip.setMargins(0, 0, 0, Math.round(16 * density));
         image.setLayoutParams(ip);
         TextView label = card.findViewById(R.id.settings_title);
         android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) label.getLayoutParams();
         lp.width = width;
         label.setTextSize(width / density >= 220 ? 19 : 17);
         label.setPadding(Math.round(4 * density), 0, Math.round(4 * density), 0);
-        label.setGravity(android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+        label.setGravity(android.view.Gravity.CENTER);
         lp.height = label.getLineHeight() * 2 + Math.round(4 * density);
         label.setLayoutParams(lp);
     }
