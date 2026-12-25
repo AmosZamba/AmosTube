@@ -68,37 +68,38 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
         setOnItemViewClickedListener(new ItemViewClickedListener());
     }
 
+    private int mLastMeasuredWidth = -1;
+
     @Override
     public void onViewCreated(android.view.View view, Bundle state) {
         super.onViewCreated(view, state);
+        mLastMeasuredWidth = -1;
         if (getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
-            getBrowseGrid().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                if (r - l != or - ol && r > l) {
-                    v.post(() -> {
-                        if (getBrowseGrid() == v && v.isAttachedToWindow() && getBrowseGrid().getAdapter() != null) {
-                            int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
-                            if (width <= 0) return;
-                            int columns = SettingsCardPresenter.touchColumns(v.getContext(), width);
-                            getGridPresenter().setNumberOfColumns(columns);
-                            getBrowseGrid().setNumColumns(columns);
-                            getBrowseGrid().getAdapter().notifyDataSetChanged();
-                        }
-                    });
-                }
-            });
+            android.view.View grid = getBrowseGrid();
+            grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+                    v.post(() -> resizeMeasuredGrid(v)));
+            grid.post(() -> resizeMeasuredGrid(grid));
         }
+    }
+
+    private void resizeMeasuredGrid(android.view.View v) {
+        if (getBrowseGrid() != v || !v.isAttachedToWindow() || getBrowseGrid().getAdapter() == null) return;
+        int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
+        if (width <= 0 || width == mLastMeasuredWidth) return;
+        mLastMeasuredWidth = width;
+        int columns = SettingsCardPresenter.touchColumns(v.getContext(), width);
+        getGridPresenter().setNumberOfColumns(columns);
+        getBrowseGrid().setNumColumns(columns);
+        getBrowseGrid().getAdapter().notifyDataSetChanged();
     }
 
     @Override
     public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
         if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
-            int columns = SettingsCardPresenter.touchColumns(getContext());
-            getGridPresenter().setNumberOfColumns(columns);
-            getBrowseGrid().setNumColumns(columns);
-            if (getBrowseGrid().getAdapter() != null) {
-                getBrowseGrid().getAdapter().notifyDataSetChanged();
-            }
+            mLastMeasuredWidth = -1;
+            android.view.View grid = getBrowseGrid();
+            grid.post(() -> resizeMeasuredGrid(grid));
         }
     }
 

@@ -88,37 +88,48 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
         }
     }
 
+    private int mLastMeasuredWidth = -1;
+
     @Override
     public void onViewCreated(android.view.View view, Bundle state) {
         super.onViewCreated(view, state);
+        mLastMeasuredWidth = -1;
         if (!isShorts() && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
-            getBrowseGrid().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                if (r - l != or - ol && r > l) v.post(() -> {
-                    if (getBrowseGrid() != v || !v.isAttachedToWindow()) return;
-                    int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
-                    if (width <= 0) return;
-                    int spacing = v.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
-                    float target = v.getResources().getDimensionPixelSize(R.dimen.card_width) * mVideoGridScale;
-                    int columns = GridFragmentHelper.touchGridColumns(width, spacing, target);
-                    mCardPresenter.setTouchGridDimensions(width, columns);
-                    getGridPresenter().setNumberOfColumns(columns);
-                    getBrowseGrid().setNumColumns(columns);
-                    if (getBrowseGrid().getAdapter() != null) getBrowseGrid().getAdapter().notifyDataSetChanged();
-                });
-            });
+            android.view.View grid = getBrowseGrid();
+            grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+                    v.post(() -> resizeMeasuredGrid(v)));
+            grid.post(() -> resizeMeasuredGrid(grid));
         }
+    }
+
+    private void resizeMeasuredGrid(android.view.View v) {
+        if (getBrowseGrid() != v || !v.isAttachedToWindow() || getBrowseGrid().getAdapter() == null) return;
+        int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
+        if (width <= 0 || width == mLastMeasuredWidth) return;
+        mLastMeasuredWidth = width;
+        int spacing = v.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        float target = v.getResources().getDimensionPixelSize(R.dimen.card_width) * mVideoGridScale;
+        int columns = GridFragmentHelper.touchGridColumns(width, spacing, target);
+        mCardPresenter.setTouchGridDimensions(width, columns);
+        getGridPresenter().setNumberOfColumns(columns);
+        getBrowseGrid().setNumColumns(columns);
+        getBrowseGrid().getAdapter().notifyDataSetChanged();
     }
 
     @Override
     public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
-        if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
-            int columns = GridFragmentHelper.getMaxColsNum(getContext(), isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale);
+        if (!isShorts() && getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
+            mLastMeasuredWidth = -1;
+            android.view.View grid = getBrowseGrid();
+            grid.post(() -> resizeMeasuredGrid(grid));
+        }
+        if (isShorts() && getBrowseGrid() != null && getContext() != null &&
+                getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            int columns = GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.shorts_card_width, mVideoGridScale);
             getGridPresenter().setNumberOfColumns(columns);
             getBrowseGrid().setNumColumns(columns);
-            if (getBrowseGrid().getAdapter() != null) {
-                getBrowseGrid().getAdapter().notifyDataSetChanged();
-            }
+            if (getBrowseGrid().getAdapter() != null) getBrowseGrid().getAdapter().notifyDataSetChanged();
         }
     }
 
