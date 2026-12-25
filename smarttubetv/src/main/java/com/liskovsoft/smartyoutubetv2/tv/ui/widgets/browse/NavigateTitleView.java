@@ -224,7 +224,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         View home = findViewById(R.id.amos_home);
         View settings = findViewById(R.id.amos_settings);
         if (home != null && settings != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
-            home.setVisibility(View.VISIBLE);
+            home.setVisibility(View.GONE);
             settings.setVisibility(View.VISIBLE);
             home.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(getContext()).selectSection(com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_HOME));
             settings.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(getContext()).selectSection(com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SETTINGS));

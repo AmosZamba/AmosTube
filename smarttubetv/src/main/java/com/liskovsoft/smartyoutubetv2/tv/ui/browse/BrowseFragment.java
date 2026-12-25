@@ -389,7 +389,18 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     /**
      * Fix: IllegalStateException: "Can not perform this action after onSaveInstanceState"
      */
+    @Override
+    protected boolean canOpenHeaders() {
+        return !getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
+                || mBrowsePresenter == null || !mBrowsePresenter.isSettingsSection();
+    }
+
     public void toggleAmosMenu() {
+        if (mBrowsePresenter != null && mBrowsePresenter.isSettingsSection()) {
+            startHeadersTransitionSafe(false);
+            mBrowsePresenter.selectSection(com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_HOME);
+            return;
+        }
         if (mSectionRowAdapter == null || getSelectedPosition() < 0 || getSelectedPosition() >= mSectionRowAdapter.size()) return;
         startHeadersTransitionSafe(!isShowingHeaders());
     }
