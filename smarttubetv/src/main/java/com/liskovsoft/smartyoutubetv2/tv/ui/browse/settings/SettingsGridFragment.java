@@ -69,6 +69,22 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
     }
 
     @Override
+    public void onViewCreated(android.view.View view, Bundle state) {
+        super.onViewCreated(view, state);
+        if (getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {
+            getBrowseGrid().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol && r > l) {
+                    v.post(() -> {
+                        if (getBrowseGrid() == v && v.isAttachedToWindow() && getBrowseGrid().getAdapter() != null) {
+                            getBrowseGrid().getAdapter().notifyDataSetChanged();
+                        }
+                    });
+                }
+            });
+        }
+    }
+
+    @Override
     public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
         if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid() != null) {

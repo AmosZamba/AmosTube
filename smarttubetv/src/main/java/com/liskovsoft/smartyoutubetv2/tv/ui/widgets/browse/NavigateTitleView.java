@@ -275,7 +275,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             connect.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.RemoteControlSettingsPresenter.instance(getContext()).show());
         }
         mSearchOrbView.setVisibility(View.GONE);
-        search.setVisibility(mSearchVisibility == View.VISIBLE && MainUIData.instance(getContext()).isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH) ? View.VISIBLE : View.GONE);
+        search.setVisibility(MainUIData.instance(getContext()).isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH) ? View.VISIBLE : View.GONE);
         search.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter.instance(getContext()).startSearch(null));
         mGlobalClock.setVisibility(View.GONE);
         mGlobalDate.setVisibility(View.GONE);

@@ -66,7 +66,7 @@ public class SettingsCardPresenter extends Presenter {
             // Keep D-pad focus, but do not consume the first tap acquiring focus.
             container.setFocusableInTouchMode(false);
             float density = context.getResources().getDisplayMetrics().density;
-            int screen = com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(context, context.getResources().getDisplayMetrics().widthPixels);
+            int screen = parent.getWidth() > 0 ? parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight() : com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(context, context.getResources().getDisplayMetrics().widthPixels);
             int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
             int columns = touchColumns(context);
             int width = Math.max(1, (int) (screen * 0.88f - (columns - 1) * spacing) / columns);
@@ -82,6 +82,9 @@ public class SettingsCardPresenter extends Presenter {
             textView.setTextColor(0xffeaf2fa);
             ImageView image = container.findViewById(R.id.settings_image);
             image.setColorFilter(0xff9bd5f5);
+            image.getLayoutParams().width = Math.round(40 * density);
+            image.getLayoutParams().height = Math.round(40 * density);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             container.setOnFocusChangeListener((v, focused) -> {
                 bg.setStroke((int) (2 * density), focused ? 0xff9bd5f5 : 0xff252b33);
             });
@@ -105,7 +108,9 @@ public class SettingsCardPresenter extends Presenter {
             int columns = touchColumns(ctx);
             float density = ctx.getResources().getDisplayMetrics().density;
             int spacing = ctx.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
-            int width = Math.max(1, (int) (com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(ctx, ctx.getResources().getDisplayMetrics().widthPixels) * 0.88f - (columns - 1) * spacing) / columns);
+            View parent = viewHolder.view.getParent() instanceof View ? (View) viewHolder.view.getParent() : null;
+            int screen = parent instanceof androidx.leanback.widget.VerticalGridView && parent.getWidth() > 0 ? parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight() : com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper.touchContentWidth(ctx, ctx.getResources().getDisplayMetrics().widthPixels);
+            int width = Math.max(1, (int) (screen * 0.88f - (columns - 1) * spacing) / columns);
             ViewGroup.LayoutParams params = viewHolder.view.getLayoutParams();
             if (params != null) {
                 params.width = width;
