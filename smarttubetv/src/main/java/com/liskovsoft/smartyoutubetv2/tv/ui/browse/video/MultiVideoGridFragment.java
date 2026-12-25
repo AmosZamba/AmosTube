@@ -77,8 +77,35 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        mLastTouchPanelWidth = -1;
 
         removePadding();
+        if (view.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            View dock = view.findViewById(R.id.browse_grid_dock);
+            View.OnLayoutChangeListener resize = (v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol) dock.post(() -> resizeTouchPanels(dock));
+            };
+            dock.addOnLayoutChangeListener(resize);
+            getBrowseGrid1().addOnLayoutChangeListener(resize);
+            dock.post(() -> resizeTouchPanels(dock));
+        }
+    }
+
+    private int mLastTouchPanelWidth = -1;
+
+    private void resizeTouchPanels(View dock) {
+        if (!dock.isAttachedToWindow() || getBrowseGrid1() == null || getBrowseGrid2() == null) return;
+        int available = dock.getWidth() - dock.getPaddingLeft() - dock.getPaddingRight() - getBrowseGrid1().getWidth();
+        int width = available - getBrowseGrid2().getPaddingLeft() - getBrowseGrid2().getPaddingRight();
+        if (width <= 0 || width == mLastTouchPanelWidth) return;
+        mLastTouchPanelWidth = width;
+        int spacing = dock.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        float target = dock.getResources().getDimensionPixelSize(R.dimen.card_width) * mVideoGridScale;
+        int columns = Math.max(1, (int) ((width + spacing) / Math.max(1, target + spacing)));
+        ((VideoCardPresenter) mCardPresenter2).setTouchGridDimensions(width, columns);
+        getGridPresenter2().setNumberOfColumns(columns);
+        getBrowseGrid2().setNumColumns(columns);
+        if (getBrowseGrid2().getAdapter() != null) getBrowseGrid2().getAdapter().notifyDataSetChanged();
     }
 
     @Override
