@@ -61,7 +61,12 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         }
 
         View rootView = viewHolder.view;
-        rootView.setFocusable(true);
+        boolean hidden = rootView.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
+                && headerItem.getId() == com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_SETTINGS;
+        rootView.setVisibility(hidden ? View.GONE : View.VISIBLE);
+        rootView.setFocusable(!hidden);
+        rootView.setClickable(!hidden);
+        rootView.setImportantForAccessibility(hidden ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
 
         ImageView iconView = rootView.findViewById(R.id.header_icon);
         if (iconView != null) {

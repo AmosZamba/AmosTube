@@ -238,13 +238,7 @@ public class SidebarService implements ProfileChangeListener {
     private void initSections() {
         mDefaultSections.put(R.string.header_notifications, MediaGroup.TYPE_NOTIFICATIONS);
         mDefaultSections.put(R.string.header_home, MediaGroup.TYPE_HOME);
-        mDefaultSections.put(R.string.header_shorts, MediaGroup.TYPE_SHORTS);
         mDefaultSections.put(R.string.header_trending, MediaGroup.TYPE_TRENDING);
-        mDefaultSections.put(R.string.header_kids_home, MediaGroup.TYPE_KIDS_HOME);
-        mDefaultSections.put(R.string.header_sports, MediaGroup.TYPE_SPORTS);
-        mDefaultSections.put(R.string.badge_live, MediaGroup.TYPE_LIVE);
-        mDefaultSections.put(R.string.header_gaming, MediaGroup.TYPE_GAMING);
-        mDefaultSections.put(R.string.header_news, MediaGroup.TYPE_NEWS);
         mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
         mDefaultSections.put(R.string.header_channels, MediaGroup.TYPE_CHANNEL_UPLOADS);
         mDefaultSections.put(R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
@@ -301,6 +295,14 @@ public class SidebarService implements ProfileChangeListener {
         if (mPinnedItems.isEmpty()) {
             initPinnedItems();
         }
+
+        // AmosTube: remove unwanted sidebar categories from existing profiles.
+        enableSection(MediaGroup.TYPE_SHORTS, false);
+        enableSection(MediaGroup.TYPE_KIDS_HOME, false);
+        enableSection(MediaGroup.TYPE_SPORTS, false);
+        enableSection(MediaGroup.TYPE_LIVE, false);
+        enableSection(MediaGroup.TYPE_GAMING, false);
+        enableSection(MediaGroup.TYPE_NEWS, false);
 
         // Backward compatibility
         enableSection(MediaGroup.TYPE_SETTINGS, true);
