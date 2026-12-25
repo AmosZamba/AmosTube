@@ -112,6 +112,8 @@ public class Utils {
     public static final String[] KNOWN_PACKAGES = {
             "com.liskovsoft.smarttubetv.beta",
             "com.teamsmart.videomanager.tv",
+            "eu.haamos.amostube.beta",
+            "eu.haamos.amostube",
             "org.smarttube.beta",
             "org.smarttube.stable",
             "app.smarttube.fdroid",
