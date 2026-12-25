@@ -78,12 +78,13 @@ public class SettingsCardPresenter extends Presenter {
             textView.getLayoutParams().width = width;
             textView.setSingleLine(false);
             textView.setMaxLines(2);
+            textView.setTextSize(16);
             textView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             textView.setTextColor(0xffeaf2fa);
             ImageView image = container.findViewById(R.id.settings_image);
             image.setColorFilter(0xff9bd5f5);
-            image.getLayoutParams().width = Math.round(40 * density);
-            image.getLayoutParams().height = Math.round(40 * density);
+            image.getLayoutParams().width = Math.round(56 * density);
+            image.getLayoutParams().height = Math.round(56 * density);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             container.setOnFocusChangeListener((v, focused) -> {
                 bg.setStroke((int) (2 * density), focused ? 0xff9bd5f5 : 0xff252b33);
