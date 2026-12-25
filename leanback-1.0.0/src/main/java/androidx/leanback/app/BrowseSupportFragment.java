@@ -1032,7 +1032,10 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         mMainFragmentScaleEnabled = enable;
     }
 
+    protected boolean canOpenHeaders() { return true; }
+
     void startHeadersTransitionInternal(final boolean withHeaders) {
+        if (withHeaders && !canOpenHeaders()) return;
         if (getFragmentManager().isDestroyed()) {
             return;
         }

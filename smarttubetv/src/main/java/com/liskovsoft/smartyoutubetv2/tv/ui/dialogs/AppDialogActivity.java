@@ -36,9 +36,16 @@ public class AppDialogActivity extends MotherActivity {
         mGlobalKeyTranslator.apply();
 
         if (getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
-            findViewById(R.id.amos_navigation_header).setVisibility(android.view.View.VISIBLE);
-            findViewById(R.id.amos_close).setOnClickListener(v -> finish());
-            findViewById(R.id.amos_back).setOnClickListener(v -> { if (mFragment.canGoBack()) mFragment.goBack(); else finish(); });
+            mFragment.getChildFragmentManager().registerFragmentLifecycleCallbacks(new android.app.FragmentManager.FragmentLifecycleCallbacks() {
+                @Override public void onFragmentViewCreated(android.app.FragmentManager fm, android.app.Fragment f, android.view.View view, Bundle state) {
+                    android.view.View back = view.findViewById(R.id.amos_back);
+                    android.view.View close = view.findViewById(R.id.amos_close);
+                    if (back != null && close != null) {
+                        back.setOnClickListener(v -> mFragment.goBack());
+                        close.setOnClickListener(v -> { resetBackState(); finish(); });
+                    }
+                }
+            }, true);
         }
 
     }

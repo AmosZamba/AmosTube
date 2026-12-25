@@ -182,31 +182,37 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         android.widget.LinearLayout bar = new android.widget.LinearLayout(root.getContext());
         bar.setGravity(android.view.Gravity.CENTER);
         android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER);
-        android.widget.ImageButton previous = amosPlayerButton(bar, R.drawable.amos_player_previous, 56, "Previous", v -> mPlaybackPresenter.onPreviousClicked());
-        android.widget.ImageButton play = amosPlayerButton(bar, R.drawable.amos_player_play, 72, "Play / pause", v -> {
-            if (getPlayWhenReady()) mPlaybackPresenter.onPauseClicked();
-            else mPlaybackPresenter.onPlayClicked();
+        android.widget.ImageButton previous = amosPlayerButton(bar, R.drawable.amos_player_previous, 56, getString(R.string.action_previous), v -> mPlaybackPresenter.onPreviousClicked());
+        android.widget.ImageButton play = amosPlayerButton(bar, R.drawable.amos_player_play, 72, getString(R.string.action_play_pause), v -> {
+            if (mPlayerGlue == null) return;
+            if (getPlayWhenReady()) mPlayerGlue.pause();
+            else mPlayerGlue.play();
         });
-        amosPlayerButton(bar, R.drawable.amos_player_next, 56, "Next", v -> mPlaybackPresenter.onNextClicked());
+        amosPlayerButton(bar, R.drawable.amos_player_next, 56, getString(R.string.action_next), v -> mPlaybackPresenter.onNextClicked());
         bar.setVisibility(View.GONE);
         root.addView(bar, lp);
-        // Observe the existing overlay state; stop automatically when the view detaches.
-        bar.post(new Runnable() {
-            @Override public void run() {
-                if (!bar.isAttachedToWindow()) return;
-                boolean visible = mExoPlayerController != null && isControlsShown();
-                bar.setVisibility(visible ? View.VISIBLE : View.GONE);
-                if (visible) {
-                    boolean playing = getPlayWhenReady();
-                    int icon = playing ? R.drawable.amos_player_pause : R.drawable.amos_player_play;
-                    if (!Integer.valueOf(icon).equals(play.getTag())) {
-                        play.setImageResource(icon);
-                        play.setTag(icon);
-                    }
-                }
-                bar.postDelayed(this, 200);
-            }
-        });
+        mAmosBar = bar;
+        mAmosPlay = play;
+        updateAmosControls();
+    }
+
+    private android.widget.LinearLayout mAmosBar;
+    private android.widget.ImageButton mAmosPlay;
+    private final androidx.leanback.media.PlaybackGlue.PlayerCallback mAmosCallback = new androidx.leanback.media.PlaybackGlue.PlayerCallback() {
+        @Override public void onPlayStateChanged(androidx.leanback.media.PlaybackGlue glue) { updateAmosControls(); }
+    };
+
+    private void updateAmosControls() {
+        if (mAmosBar == null) return;
+        boolean visible = mExoPlayerController != null && isResumed() && !isInPIPMode() && isControlsShown();
+        mAmosBar.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (visible) mAmosPlay.setImageResource(getPlayWhenReady() ? R.drawable.amos_player_pause : R.drawable.amos_player_play);
+    }
+
+    @Override public void onDestroyView() {
+        mAmosBar = null;
+        mAmosPlay = null;
+        super.onDestroyView();
     }
 
     private android.widget.ImageButton amosPlayerButton(android.widget.LinearLayout bar, int icon, int size, String label, View.OnClickListener action) {
@@ -282,6 +288,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlaybackPresenter.onViewResumed();
 
         showHideWidgets(true); // PIP mode fix
+        updateAmosControls();
         blockEngine(false); // reset bg mode
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, true); // Restore focus after PIP
     }
@@ -298,6 +305,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         showHideWidgets(false); // PIP mode fix
+        if (mAmosBar != null) mAmosBar.setVisibility(View.GONE);
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, false); // Disable focus in PIP
     }
 
@@ -480,6 +488,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             ((PlaybackTransportRowPresenter) mPlayerGlue.getPlaybackRowPresenter()).setOnActionLongClickedListener(null);
             ((PlaybackTransportRowPresenter) mPlayerGlue.getPlaybackRowPresenter()).setOnActionClickedListener(null);
             mPlayerGlue.getPlayerAdapter().onDetachedFromHost();
+            mPlayerGlue.removePlayerCallback(mAmosCallback);
             mPlayerGlue.setHost(null);
             mPlayerGlue = null;
         }
@@ -542,6 +551,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         OnActionClickedListener playerActionListener = new PlayerActionListener();
         mPlayerGlue = new VideoPlayerGlue(getContext(), playerAdapter, playerActionListener); // NOTE: possible context memory leak
         mPlayerGlue.setHost(new SurfacePlaybackFragmentGlueHost(this));
+        mPlayerGlue.addPlayerCallback(mAmosCallback);
         mPlayerGlue.setSeekEnabled(true);
         // Static sabr timeline doesn't know the live stream state. Ask the controller when needed (like dash does)
         mPlayerGlue.setLiveStateProvider(mExoPlayerController);
@@ -765,6 +775,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             @Override
             protected void onRowViewSelected(RowPresenter.ViewHolder holder, boolean selected) {
                 super.onRowViewSelected(holder, selected);
+                updateAmosControls();
 
                 updatePlayerBackground();
 
@@ -1274,6 +1285,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void showControlsOverlay(boolean runAnimation) {
         super.showControlsOverlay(mIsUIAnimationsEnabled);
+        updateAmosControls();
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && mIsControlsShownPreviously) {
@@ -1296,6 +1308,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void hideControlsOverlay(boolean runAnimation) {
         super.hideControlsOverlay(mIsUIAnimationsEnabled);
+        if (mAmosBar != null) mAmosBar.setVisibility(View.GONE);
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && !mIsControlsShownPreviously) {
