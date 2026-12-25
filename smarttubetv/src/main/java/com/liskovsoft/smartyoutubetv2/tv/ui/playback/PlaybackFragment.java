@@ -182,6 +182,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         android.widget.LinearLayout bar = new android.widget.LinearLayout(root.getContext());
         bar.setGravity(android.view.Gravity.CENTER);
         android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER);
+        lp.bottomMargin = Math.round(100 * root.getResources().getDisplayMetrics().density);
         android.widget.ImageButton previous = amosPlayerButton(bar, R.drawable.amos_player_previous, 56, getString(R.string.action_previous), v -> mPlaybackPresenter.onPreviousClicked());
         android.widget.ImageButton play = amosPlayerButton(bar, R.drawable.amos_player_play, 72, getString(R.string.action_play_pause), v -> {
             if (mPlayerGlue == null) return;
@@ -191,12 +192,29 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         amosPlayerButton(bar, R.drawable.amos_player_next, 56, getString(R.string.action_next), v -> mPlaybackPresenter.onNextClicked());
         bar.setVisibility(View.GONE);
         root.addView(bar, lp);
+        android.widget.LinearLayout nav = new android.widget.LinearLayout(root.getContext());
+        nav.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.FrameLayout.LayoutParams navParams = new android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.TOP);
+        amosPlayerButton(nav, R.mipmap.app_icon, 48, getString(R.string.header_home), v -> {
+            android.content.Context context = getContext();
+            if (context == null) return;
+            finishReally();
+            com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(context).selectSection(com.liskovsoft.mediaserviceinterfaces.data.MediaGroup.TYPE_HOME);
+        });
+        amosPlayerButton(nav, R.drawable.amos_back, 48, "Zpět", v -> finish());
+        View spacer = new View(root.getContext());
+        nav.addView(spacer, new android.widget.LinearLayout.LayoutParams(0, 1, 1));
+        amosPlayerButton(nav, R.drawable.amos_close, 48, "Zavřít", v -> finishReally());
+        nav.setVisibility(View.GONE);
+        root.addView(nav, navParams);
+        mAmosNav = nav;
         mAmosBar = bar;
         mAmosPlay = play;
         updateAmosControls();
     }
 
     private android.widget.LinearLayout mAmosBar;
+    private android.widget.LinearLayout mAmosNav;
     private android.widget.ImageButton mAmosPlay;
     private final androidx.leanback.media.PlaybackGlue.PlayerCallback mAmosCallback = new androidx.leanback.media.PlaybackGlue.PlayerCallback() {
         @Override public void onPlayStateChanged(androidx.leanback.media.PlaybackGlue glue) { updateAmosControls(); }
@@ -206,11 +224,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mAmosBar == null) return;
         boolean visible = mExoPlayerController != null && isResumed() && !isInPIPMode() && isControlsShown();
         mAmosBar.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (mAmosNav != null) mAmosNav.setVisibility(visible ? View.VISIBLE : View.GONE);
         if (visible) mAmosPlay.setImageResource(getPlayWhenReady() ? R.drawable.amos_player_pause : R.drawable.amos_player_play);
     }
 
     @Override public void onDestroyView() {
         mAmosBar = null;
+        mAmosNav = null;
         mAmosPlay = null;
         super.onDestroyView();
     }
@@ -306,6 +326,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         showHideWidgets(false); // PIP mode fix
         if (mAmosBar != null) mAmosBar.setVisibility(View.GONE);
+        if (mAmosNav != null) mAmosNav.setVisibility(View.GONE);
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, false); // Disable focus in PIP
     }
 
@@ -1309,6 +1330,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void hideControlsOverlay(boolean runAnimation) {
         super.hideControlsOverlay(mIsUIAnimationsEnabled);
         if (mAmosBar != null) mAmosBar.setVisibility(View.GONE);
+        if (mAmosNav != null) mAmosNav.setVisibility(View.GONE);
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && !mIsControlsShownPreviously) {
