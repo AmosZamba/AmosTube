@@ -22,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
-            android:layout_marginStart="@dimen/lb_search_bar_speech_orb_margin_start"
+            android:layout_marginStart="4dp"
             android:focusable="true"
             android:focusableInTouchMode="false"
             >
@@ -38,10 +38,10 @@
             android:layout_height="@dimen/lb_search_bar_items_height"
             android:layout_toEndOf="@+id/lb_search_bar_speech_orb"
             android:layout_centerVertical="true"
-            android:layout_marginStart="@dimen/lb_search_bar_items_margin_start"
+            android:layout_marginStart="4dp"
             android:layout_marginTop="@dimen/lb_search_bar_inner_margin_top"
             android:layout_marginBottom="@dimen/lb_search_bar_inner_margin_bottom"
-            android:background="@drawable/rounded_search_bg"
+            android:background="@drawable/amos_search_field"
             >
 
         <ImageView
@@ -60,7 +60,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical|start"
-                    android:layout_marginStart="@dimen/lb_search_bar_edit_text_margin_start"
+                    android:layout_marginStart="12dp"
                     android:layout_centerVertical="true"
                     android:cursorVisible="true"
                     android:layout_toEndOf="@+id/lb_search_bar_badge"
@@ -77,7 +77,7 @@
                     android:textColorHint="@color/lb_search_bar_hint"
                     android:textCursorDrawable="@drawable/search_bar_cursor"
                     android:hint="@string/lb_search_bar_hint"
-                    android:textSize="@dimen/lb_search_bar_text_size"/>
+                    android:textSize="17sp"/>
     </RelativeLayout>
 
     <!-- NOTE: You need to create different icon sizes to overcome icon oversize bug -->
@@ -86,7 +86,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
-        android:layout_marginEnd="@dimen/search_bar_right_items_margin"
+        android:layout_marginEnd="4dp"
         android:layout_toStartOf="@+id/lb_search_bar_search_orb"
         android:focusable="true"
         android:focusableInTouchMode="false"
@@ -101,7 +101,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
-        android:layout_marginEnd="@dimen/search_bar_right_items_margin"
+        android:layout_marginEnd="4dp"
         android:layout_toStartOf="@+id/amos_search_navigation"
         android:focusable="true"
         android:focusableInTouchMode="false"
