@@ -38,6 +38,7 @@
     <!-- Added: android:layout_marginStart="-6dp" -->
     <RadioButton
         android:id="@+id/button"
+        android:buttonTint="@color/amos_menu_control"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_marginStart="-6dp"
