@@ -1389,12 +1389,16 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                     }
                 }
             }
-            width = Math.min(Math.max(Math.round(150 * density),
-                    (int) Math.ceil(longest + 72 * density)), Math.round(frame.getWidth() * 0.60f));
+            width = Math.min(Math.max(Math.round(190 * density),
+                    (int) Math.ceil(longest + 84 * density)), Math.round(frame.getWidth() * 0.60f));
         }
         View header = mHeadersSupportFragment.getView();
         ViewGroup.LayoutParams headerParams = header.getLayoutParams();
         if (headerParams == null) return;
+        if (dock != null && dock.getLayoutParams() != null && dock.getLayoutParams().width != width + dock.getPaddingEnd()) {
+            dock.getLayoutParams().width = width + dock.getPaddingEnd();
+            dock.requestLayout();
+        }
         if (headerParams.width != width || mContainerListMarginStart != width) {
             mContainerListMarginStart = width;
             headerParams.width = width;
