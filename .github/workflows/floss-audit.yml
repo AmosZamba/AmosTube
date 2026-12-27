@@ -1,7 +1,7 @@
 name: AmosTube FLOSS audit
 on:
   push:
-    branches: [work/floss-firebase-audit, work/stable-reproducibility]
+    branches: [work/floss-firebase-audit, work/stable-reproducibility, work/j2v8-tablet-experiment]
   workflow_dispatch:
 permissions:
   contents: read
