@@ -134,7 +134,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         mIsOverlay = isOverlay;
         android.view.View navigation = getActivity().findViewById(R.id.amos_navigation_header);
         if (navigation != null) {
-            navigation.setVisibility(!isOverlay && getActivity().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) ? android.view.View.VISIBLE : android.view.View.GONE);
+            navigation.setVisibility(android.view.View.GONE);
         }
         mId = id;
 
