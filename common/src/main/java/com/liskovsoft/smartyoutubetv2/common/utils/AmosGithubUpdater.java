@@ -42,6 +42,7 @@ public final class AmosGithubUpdater {
             c.setConnectTimeout(15000);
             c.setReadTimeout(30000);
             c.setRequestProperty("User-Agent", "AmosTube-Beta");
+            c.setRequestProperty("Cache-Control", "no-cache");
             int status = c.getResponseCode();
             if (status >= 300 && status < 400) {
                 String location = c.getHeaderField("Location");
@@ -61,7 +62,7 @@ public final class AmosGithubUpdater {
     }
 
     public static void check(Activity activity) {
-        if (!BUSY.compareAndSet(false, true)) return;
+        if (!BUSY.compareAndSet(false, true)) { notifyUser(activity, "AmosTube: kontrola již probíhá"); return; }
         notifyUser(activity, "AmosTube: kontroluji aktualizace…");
         new Thread(() -> {
             boolean handedOff = false;
@@ -172,9 +173,11 @@ public final class AmosGithubUpdater {
                     synchronized (installed) {
                         launched.countDown();
                         handedOff = installed.get();
+                        if (!handedOff) notifyUser(activity, "AmosTube: instalace nebyla spuštěna, zkuste kontrolu znovu");
                     }
                 }
             } catch (Exception e) {
+                android.util.Log.w("AmosUpdater", "Update failed", e);
                 if (apk != null) apk.delete();
                 notifyUser(activity, "AmosTube: kontrola aktualizace selhala");
             } finally { if (!handedOff && apk != null) apk.delete(); BUSY.set(false); }
@@ -202,7 +205,10 @@ public final class AmosGithubUpdater {
             done.countDown();
         };
         main.post(() -> {
-            if (expired.get() || !usable(a) || !a.hasWindowFocus()) { done.countDown(); return; }
+            if (expired.get() || !usable(a)) {
+                notifyUser(a, "AmosTube: otevřete aplikaci a zopakujte kontrolu");
+                done.countDown(); return;
+            }
             try {
                 Dialog dialog = new Dialog(a, android.R.style.Theme_Holo_Dialog_NoActionBar);
                 active[0] = dialog;
@@ -270,10 +276,14 @@ public final class AmosGithubUpdater {
                     });
                 }
                 ok.requestFocus();
-            } catch (RuntimeException e) { close.run(); }
+            } catch (RuntimeException e) {
+                android.util.Log.w("AmosUpdater", "Update dialog failed", e);
+                notifyUser(a, "AmosTube: nelze zobrazit aktualizaci");
+                close.run();
+            }
         });
         try {
-            if (!done.await(2, TimeUnit.MINUTES)) return false;
+            if (!done.await(2, TimeUnit.MINUTES)) { notifyUser(a, "AmosTube: čas pro potvrzení vypršel"); return false; }
             return accepted.get() && !expired.get();
         } finally {
             expired.set(true);
