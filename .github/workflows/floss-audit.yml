@@ -37,15 +37,15 @@ jobs:
           "$MANAGER" --sdk_root="$SDK_ROOT" 'platforms;android-34' 'build-tools;30.0.3'
       - name: Runtime dependency audit
         run: |
-          ./gradlew --no-daemon :smarttubetv:dependencies --configuration ststableReleaseRuntimeClasspath > runtime-dependencies.txt
+          ./gradlew --no-daemon :smarttubetv:dependencies --configuration stbetaReleaseRuntimeClasspath > runtime-dependencies.txt
           if grep -Ei 'com\.google\.firebase:' runtime-dependencies.txt; then exit 1; fi
       - name: Build unsigned release
-        run: ./gradlew --no-daemon :smarttubetv:assembleStstableRelease
+        run: ./gradlew --no-daemon :smarttubetv:assembleStbetaRelease
       - name: Inspect DEX
         run: |
           python3 - <<'PY'
           import pathlib, zipfile
-          apks=list(pathlib.Path('smarttubetv/build/outputs/apk/ststable/release').glob('*.apk'))
+          apks=list(pathlib.Path('smarttubetv/build/outputs/apk/stbeta/release').glob('*.apk'))
           assert apks, 'No APK'
           for apk in apks:
               with zipfile.ZipFile(apk) as z:
@@ -60,4 +60,4 @@ jobs:
           name: floss-audit
           path: |
             runtime-dependencies.txt
-            smarttubetv/build/outputs/apk/ststable/release/*.apk
+            smarttubetv/build/outputs/apk/stbeta/release/*.apk
