@@ -38,6 +38,10 @@ allprojects {
         //jcenter()
     }
     configurations.all {
+        resolutionStrategy.dependencySubstitution {
+            substitute project(':j2v8') using module('com.eclipsesource.j2v8:j2v8:6.3.4')
+        }
+
         // WorkManager conflict resolution (lint exception: old java runtime)
         // resolutionStrategy.force 'androidx.lifecycle:lifecycle-livedata-core:' + liveDataVersion
         // resolutionStrategy.force 'androidx.lifecycle:lifecycle-livedata:' + liveDataVersion
