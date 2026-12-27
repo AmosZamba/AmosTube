@@ -127,14 +127,17 @@ public final class AmosGithubUpdater {
                     long total = 0;
                     int n, last = -10;
                     while ((n = in.read(buffer)) != -1) {
+                        if (!usable(activity)) throw new IOException("Update cancelled");
                         total += n;
                         if (total > 100000000) throw new IOException("Size limit");
                         out.write(buffer, 0, n);
                         if (size > 0) {
                             int percent = (int) Math.min(100, total * 100 / size);
-                            if (percent >= last + 20) {
+                            if (percent >= last + 1) {
                                 last = percent;
-                                notifyUser(activity, "AmosTube: " + percent + "%");
+                                activity.runOnUiThread(() -> {
+                                    if (activity instanceof AmosUpdateActivity) ((AmosUpdateActivity) activity).showStatus("AmosTube: " + percent + "%", percent);
+                                });
                             }
                         }
                     }
@@ -159,7 +162,7 @@ public final class AmosGithubUpdater {
                     synchronized (installed) {
                         if (launched.getCount() == 0) return;
                         try {
-                            if (usable(activity) && activity.hasWindowFocus()) {
+                            if (usable(activity)) {
                                 Helpers.installPackage(activity, verified.getAbsolutePath());
                                 installed.set(true);
                             }
@@ -179,7 +182,7 @@ public final class AmosGithubUpdater {
             } catch (Exception e) {
                 android.util.Log.w("AmosUpdater", "Update failed", e);
                 if (apk != null) apk.delete();
-                notifyUser(activity, "AmosTube: kontrola aktualizace selhala");
+                notifyUser(activity, "AmosTube: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             } finally { if (!handedOff && apk != null) apk.delete(); BUSY.set(false); }
         }).start();
     }
@@ -292,7 +295,10 @@ public final class AmosGithubUpdater {
     }
 
     private static void notifyUser(Activity a, String message) {
-        a.runOnUiThread(() -> Toast.makeText(a, message, Toast.LENGTH_LONG).show());
+        a.runOnUiThread(() -> {
+            if (a instanceof AmosUpdateActivity) ((AmosUpdateActivity) a).showStatus(message, -1);
+            else Toast.makeText(a, message, Toast.LENGTH_LONG).show();
+        });
     }
 
     private static void copy(InputStream in, OutputStream out, long limit) throws IOException {

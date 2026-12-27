@@ -53,7 +53,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
 
         if ("eu.haamos.amostube.beta".equals(getContext().getPackageName()) || "eu.haamos.amostube".equals(getContext().getPackageName())) {
             if (forceCheck && getContext() instanceof android.app.Activity) {
-                com.liskovsoft.smartyoutubetv2.common.utils.AmosGithubUpdater.check((android.app.Activity) getContext());
+                getContext().startActivity(new android.content.Intent(getContext(), com.liskovsoft.smartyoutubetv2.common.utils.AmosUpdateActivity.class));
             }
             onFinish();
             return;
