@@ -28,7 +28,7 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
 
     public void show() {
         String mainTitle = String.format("%s %s",
-                getContext().getString(R.string.app_name),
+                getContext().getString(R.string.app_name) + " MOD",
                 AppInfoHelpers.getAppVersionName(getContext()));
 
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
@@ -37,9 +37,7 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
 
         appendUpdateCheckButton(settingsPresenter);
 
-        if (!getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
-            appendInstallBridge(settingsPresenter);
-        }
+        appendInstallBridge(settingsPresenter);
 
         settingsPresenter.showDialog(mainTitle);
     }
