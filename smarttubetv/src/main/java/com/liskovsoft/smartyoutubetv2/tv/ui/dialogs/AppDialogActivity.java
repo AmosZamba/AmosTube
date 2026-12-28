@@ -39,24 +39,19 @@ public class AppDialogActivity extends MotherActivity {
             android.view.View outer = findViewById(R.id.amos_navigation_header);
             outer.findViewById(R.id.amos_back).setOnClickListener(v -> mFragment.goBack());
             outer.findViewById(R.id.amos_close).setOnClickListener(v -> { resetBackState(); finish(); });
-            mFragment.getChildFragmentManager().registerFragmentLifecycleCallbacks(new android.app.FragmentManager.FragmentLifecycleCallbacks() {
-                @Override public void onFragmentViewCreated(android.app.FragmentManager fm, android.app.Fragment f, android.view.View view, Bundle state) {
-                    android.view.View back = view.findViewById(R.id.amos_back);
-                    android.view.View close = view.findViewById(R.id.amos_close);
-                    outer.setVisibility(back != null && close != null || mFragment.isOverlay() ? android.view.View.GONE : android.view.View.VISIBLE);
-                    if (back != null && close != null) {
-                        back.setOnClickListener(v -> mFragment.goBack());
-                        close.setOnClickListener(v -> { resetBackState(); finish(); });
-                    }
+            // The active preference layout can change during back-stack transitions.
+            android.view.View content = findViewById(R.id.app_settings_fragment);
+            content.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+                android.view.View back = content.findViewById(R.id.amos_back);
+                android.view.View close = content.findViewById(R.id.amos_close);
+                boolean inner = back != null && close != null && back.isShown() && close.isShown();
+                int visibility = inner || mFragment.isOverlay() ? android.view.View.GONE : android.view.View.VISIBLE;
+                if (outer.getVisibility() != visibility) outer.setVisibility(visibility);
+                if (inner) {
+                    back.setOnClickListener(v -> mFragment.goBack());
+                    close.setOnClickListener(v -> { resetBackState(); finish(); });
                 }
-                @Override public void onFragmentResumed(android.app.FragmentManager fm, android.app.Fragment f) {
-                    android.view.View view = f.getView();
-                    if (view != null) {
-                        boolean inner = view.findViewById(R.id.amos_back) != null && view.findViewById(R.id.amos_close) != null;
-                        outer.setVisibility(inner || mFragment.isOverlay() ? android.view.View.GONE : android.view.View.VISIBLE);
-                    }
-                }
-            }, true);
+            });
         }
 
     }

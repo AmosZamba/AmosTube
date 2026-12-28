@@ -1,7 +1,7 @@
 name: AmosTube FLOSS audit
 on:
   push:
-    branches: [work/floss-firebase-audit, work/beta13-j2v8, work/beta14-updater, work/beta15-navigation]
+    branches: [work/floss-firebase-audit, work/beta13-j2v8, work/beta14-updater, work/beta15-navigation, work/beta16-updater]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +18,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Release policy and transfer tests
+        run: bash tests/check-update.sh
       - name: Install Android SDK components
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"

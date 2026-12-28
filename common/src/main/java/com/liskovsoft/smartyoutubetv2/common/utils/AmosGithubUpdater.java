@@ -12,8 +12,8 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
-import com.liskovsoft.sharedutils.helpers.Helpers;
+
+import static com.liskovsoft.smartyoutubetv2.common.utils.AmosUpdateActivity.CS;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.*;
@@ -61,20 +61,34 @@ public final class AmosGithubUpdater {
         throw new IOException("Too many redirects");
     }
 
-    public static void check(Activity activity) {
-        if (!BUSY.compareAndSet(false, true)) { notifyUser(activity, "AmosTube: kontrola již probíhá"); return; }
-        notifyUser(activity, "AmosTube: kontroluji aktualizace…");
+    private static volatile AmosUpdateActivity owner;
+
+    static void cancel(AmosUpdateActivity activity) {
+        if (owner == activity) owner = null;
+    }
+
+    static void check(AmosUpdateActivity activity) {
+        if (!BUSY.compareAndSet(false, true)) {
+            activity.end(CS ? "Předchozí kontrola ještě běží" : "Previous check still running");
+            return;
+        }
+        owner = activity;
+        activity.showStatus(CS ? "Kontroluji aktualizace…" : "Checking for updates…", -1);
         new Thread(() -> {
             boolean handedOff = false;
             File apk = null;
+            String result = CS ? "Aktualizace zrušena" : "Update cancelled";
             try {
-                int current = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionCode;
+                android.content.pm.PackageInfo installedInfo = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
+                String current = installedInfo.versionName;
+                String[] abis = android.os.Build.VERSION.SDK_INT >= 21 ? android.os.Build.SUPPORTED_ABIS :
+                        new String[]{android.os.Build.CPU_ABI, android.os.Build.CPU_ABI2};
                 JSONArray releases;
                 try (InputStream in = open(API); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                     copy(in, out, 8000000);
                     releases = new JSONArray(out.toString("UTF-8"));
                 }
-                int best = current;
+                String best = current;
                 long size = 0;
                 String url = null, hash = null, tag = null, notes = "";
                 for (int i = 0; i < releases.length(); i++) {
@@ -82,31 +96,27 @@ public final class AmosGithubUpdater {
                     String t = r.optString("tag_name");
                     boolean beta = "eu.haamos.amostube.beta".equals(activity.getPackageName());
                     if (r.optBoolean("draft") || r.optBoolean("prerelease") != beta) continue;
-                    int candidate;
-                    if (beta) {
-                        if (!t.matches("v1\\.1\\.0-beta\\.[0-9]{1,5}")) continue;
-                        int n = Integer.parseInt(t.substring(t.lastIndexOf('.') + 1));
-                        if (n < 4) continue;
-                        candidate = 2485 + n;
-                    } else {
-                        if (!t.matches("v1\\.1\\.[0-9]{1,3}")) continue;
-                        candidate = 2494 + Integer.parseInt(t.substring(t.lastIndexOf('.') + 1));
-                    }
-                    if (candidate <= best) continue;
-                    String name = "AmosTube-" + t.substring(1) + "-arm64-v8a.apk";
+                    if (!t.startsWith("v")) continue;
+                    String candidate = t.substring(1);
+                    if (!AmosRelease.newer(candidate, best, beta)) continue;
+                    if (AmosRelease.code(r.optString("body")) <= installedInfo.versionCode) continue;
                     JSONArray assets = r.getJSONArray("assets");
+                    int rank = Integer.MAX_VALUE;
                     for (int j = 0; j < assets.length(); j++) {
                         JSONObject a = assets.getJSONObject(j);
+                        String name = a.optString("name");
+                        int priority = AmosRelease.rank(name, candidate, abis);
+                        if (priority < 0 || priority >= rank || a.optLong("size") <= 0 || a.optLong("size") > 100000000) continue;
                         String d = a.optString("digest");
                         String expected = BASE + t + "/" + name;
                         if (name.equals(a.optString("name")) && expected.equals(a.optString("browser_download_url"))
                                 && d.matches("sha256:[0-9a-f]{64}")) {
-                            best = candidate; url = expected; hash = d.substring(7); tag = t; notes = r.optString("body"); size = a.optLong("size");
+                            rank = priority; best = candidate; url = expected; hash = d.substring(7); tag = t; notes = r.optString("body"); size = a.optLong("size");
                         }
                     }
                 }
                 if (url == null) {
-                    notifyUser(activity, "AmosTube: žádná novější verze");
+                    result = CS ? "Žádná novější kompatibilní verze" : "No newer compatible version";
                     return;
                 }
                 final boolean cs = "cs".equals(java.util.Locale.getDefault().getLanguage());
@@ -120,31 +130,24 @@ public final class AmosGithubUpdater {
                         if (System.currentTimeMillis() - file.lastModified() > 86400000L) file.delete();
                     }
                 }
-                notifyUser(activity, "AmosTube: stahuji aktualizaci…");
+                if (!usable(activity)) return;
+                if (activity.getCacheDir().getUsableSpace() < size + 1048576) {
+                    result = CS ? "Nedostatek místa" : "Not enough space";
+                    return;
+                }
+                notifyUser(activity, CS ? "Stahuji…" : "Downloading…");
                 apk = File.createTempFile("amostube-update-", ".apk", activity.getCacheDir());
                 try (InputStream in = open(url); FileOutputStream out = new FileOutputStream(apk)) {
-                    byte[] buffer = new byte[65536];
-                    long total = 0;
-                    int n, last = -10;
-                    while ((n = in.read(buffer)) != -1) {
-                        if (!usable(activity)) throw new IOException("Update cancelled");
-                        total += n;
-                        if (total > 100000000) throw new IOException("Size limit");
-                        out.write(buffer, 0, n);
-                        if (size > 0) {
-                            int percent = (int) Math.min(100, total * 100 / size);
-                            if (percent >= last + 1) {
-                                last = percent;
-                                activity.runOnUiThread(() -> {
-                                    if (activity instanceof AmosUpdateActivity) ((AmosUpdateActivity) activity).showStatus("AmosTube: " + percent + "%", percent);
-                                });
-                            }
-                        }
-                    }
+                    AmosRelease.download(in, out, size, () -> usable(activity),
+                            percent -> activity.runOnUiThread(() -> {
+                                if (usable(activity)) activity.showStatus("AmosTube: " + percent + "%", percent);
+                            }));
                 }
-                if (!AmosUpdateVerifier.verify(activity, apk, best, hash)) throw new IOException("APK verification failed");
+                if (apk.length() != size || !usable(activity)) throw new IOException();
+                notifyUser(activity, CS ? "Ověřuji APK…" : "Verifying APK…");
+                if (!AmosUpdateVerifier.verify(activity, apk, best, AmosRelease.code(notes), hash)) throw new IOException("APK verification failed");
                 final File verified = apk;
-                final int version = best;
+                final String version = best;
                 final String digest = hash;
                 final String title = tag;
                 final String changes = notes.length() > 2000 ? notes.substring(0, 2000) : notes;
@@ -154,7 +157,7 @@ public final class AmosGithubUpdater {
                         + (cs ? "\nNová verze: " : "\nNew: ") + title + "\n\n" + changes
                         + (cs ? "\n\nPodpis a SHA-256 ověřeny" : "\n\nSHA-256 / signature OK"),
                         cs ? "Nainstalovat" : "Install", cs)) return;
-                if (!AmosUpdateVerifier.verify(activity, verified, version, digest))
+                if (!AmosUpdateVerifier.verify(activity, verified, version, AmosRelease.code(notes), digest))
                     throw new IOException("APK verification failed");
                 CountDownLatch launched = new CountDownLatch(1);
                 AtomicBoolean installed = new AtomicBoolean();
@@ -163,11 +166,11 @@ public final class AmosGithubUpdater {
                         if (launched.getCount() == 0) return;
                         try {
                             if (usable(activity)) {
-                                Helpers.installPackage(activity, verified.getAbsolutePath());
+                                activity.launch(verified);
                                 installed.set(true);
                             }
                         } catch (RuntimeException e) {
-                            notifyUser(activity, "APK installation failed");
+                            installed.set(false);
                         } finally { launched.countDown(); }
                     }
                 });
@@ -176,19 +179,30 @@ public final class AmosGithubUpdater {
                     synchronized (installed) {
                         launched.countDown();
                         handedOff = installed.get();
-                        if (!handedOff) notifyUser(activity, "AmosTube: instalace nebyla spuštěna, zkuste kontrolu znovu");
+                        result = CS ? "Instalátor nelze otevřít" : "Cannot open installer";
                     }
                 }
             } catch (Exception e) {
-                android.util.Log.w("AmosUpdater", "Update failed", e);
-                if (apk != null) apk.delete();
-                notifyUser(activity, "AmosTube: " + e.getClass().getSimpleName() + ": " + e.getMessage());
-            } finally { if (!handedOff && apk != null) apk.delete(); BUSY.set(false); }
+                if ("APK verification failed".equals(e.getMessage()))
+                    result = CS ? "Ověření APK selhalo" : "APK verification failed";
+                else if (String.valueOf(e.getMessage()).contains("ENOSPC"))
+                    result = CS ? "Nedostatek místa" : "Not enough space";
+                else result = CS ? "Aktualizace selhala. Zkontrolujte připojení." : "Update failed. Check your connection.";
+            } finally {
+                if (!handedOff && apk != null) apk.delete();
+                final String message = result;
+                final boolean finished = handedOff;
+                activity.runOnUiThread(() -> {
+                    if (!finished && usable(activity)) activity.end(message);
+                    owner = null;
+                    BUSY.set(false);
+                });
+            }
         }).start();
     }
 
     private static boolean usable(Activity a) {
-        return !a.isFinishing() && (android.os.Build.VERSION.SDK_INT < 17 || !a.isDestroyed());
+        return owner == a && ((AmosUpdateActivity) a).active();
     }
 
     private static int dp(Activity a, int value) {
@@ -209,7 +223,7 @@ public final class AmosGithubUpdater {
         };
         main.post(() -> {
             if (expired.get() || !usable(a)) {
-                notifyUser(a, "AmosTube: otevřete aplikaci a zopakujte kontrolu");
+                notifyUser(a, CS ? "otevřete aplikaci a zopakujte kontrolu" : "reopen and retry");
                 done.countDown(); return;
             }
             try {
@@ -281,12 +295,12 @@ public final class AmosGithubUpdater {
                 ok.requestFocus();
             } catch (RuntimeException e) {
                 android.util.Log.w("AmosUpdater", "Update dialog failed", e);
-                notifyUser(a, "AmosTube: nelze zobrazit aktualizaci");
+                notifyUser(a, CS ? "nelze zobrazit aktualizaci" : "cannot show update");
                 close.run();
             }
         });
         try {
-            if (!done.await(2, TimeUnit.MINUTES)) { notifyUser(a, "AmosTube: čas pro potvrzení vypršel"); return false; }
+            if (!done.await(2, TimeUnit.MINUTES)) { notifyUser(a, CS ? "čas pro potvrzení vypršel" : "confirmation timed out"); return false; }
             return accepted.get() && !expired.get();
         } finally {
             expired.set(true);
@@ -296,8 +310,8 @@ public final class AmosGithubUpdater {
 
     private static void notifyUser(Activity a, String message) {
         a.runOnUiThread(() -> {
-            if (a instanceof AmosUpdateActivity) ((AmosUpdateActivity) a).showStatus(message, -1);
-            else Toast.makeText(a, message, Toast.LENGTH_LONG).show();
+            if (usable(a)) ((AmosUpdateActivity) a).showStatus(message, -1);
+
         });
     }
 

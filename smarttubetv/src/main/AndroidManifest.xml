@@ -318,7 +318,7 @@
             android:screenOrientation="unspecified"/>
 
         <!-- END Launchers -->
-        <activity android:name="com.liskovsoft.smartyoutubetv2.common.utils.AmosUpdateActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.common.utils.AmosUpdateActivity" android:exported="false" android:theme="@android:style/Theme.Holo.NoActionBar" android:configChanges="orientation|screenSize|keyboardHidden" />
     </application>
 
 </manifest>
