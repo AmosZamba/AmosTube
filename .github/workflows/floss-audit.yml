@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
         with:
           distribution: temurin
+          java-version: '11'
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
           java-version: '17'
       - name: Release policy and transfer tests
         run: bash tests/check-update.sh
@@ -56,6 +60,17 @@ jobs:
                           assert b'Lcom/google/firebase/' not in z.read(n), (apk,n)
               print(apk, 'PASS')
           PY
+      - name: Updater lifecycle and player regression (Robolectric on Java 11)
+        run: |
+          test -x "$JAVA_HOME_11_X64/bin/java"
+          cat > "$RUNNER_TEMP/amos-test.gradle" <<'EOF'
+          allprojects {
+              tasks.withType(Test).configureEach {
+                  executable = System.getenv("JAVA_HOME_11_X64") + "/bin/java"
+              }
+          }
+          EOF
+          ./gradlew --no-daemon -I "$RUNNER_TEMP/amos-test.gradle" :common:testStbetaReleaseUnitTest --tests '*SuggestionsControllerTest' --tests '*AmosUpdateActivityTest'
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
