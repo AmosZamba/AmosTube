@@ -228,6 +228,13 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         final FragmentTransaction transaction = getChildFragmentManager().beginTransaction();
         final Fragment prevFragment =
                 getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG);
+        // Leanback slides individual labels over the new touch panel during replace().
+        if (android.os.Build.VERSION.SDK_INT >= 21 && getActivity() != null
+                && getActivity().getPackageManager().hasSystemFeature(
+                        android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            clearPanelTransitions(fragment);
+            if (prevFragment != null) clearPanelTransitions(prevFragment);
+        }
         if (prevFragment != null) {
             transaction
                     .addToBackStack(null)
@@ -240,6 +247,14 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         }
         // Fix possible state loss!!!
         transaction.commitAllowingStateLoss();
+    }
+
+    @android.annotation.TargetApi(21)
+    static void clearPanelTransitions(Fragment panel) {
+        panel.setEnterTransition(null);
+        panel.setExitTransition(null);
+        panel.setReenterTransition(null);
+        panel.setReturnTransition(null);
     }
 
     @Override

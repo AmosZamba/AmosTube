@@ -1,7 +1,7 @@
 name: AmosTube FLOSS audit
 on:
   push:
-    branches: [work/floss-firebase-audit, work/beta13-j2v8, work/beta14-updater, work/beta15-navigation, work/beta16-updater]
+    branches: [work/floss-firebase-audit, work/beta13-j2v8, work/beta14-updater, work/beta15-navigation, work/beta16-updater, work/beta17-panel]
   workflow_dispatch:
 permissions:
   contents: read
@@ -60,7 +60,7 @@ jobs:
                           assert b'Lcom/google/firebase/' not in z.read(n), (apk,n)
               print(apk, 'PASS')
           PY
-      - name: Updater lifecycle and player regression (Robolectric on Java 11)
+      - name: Panel, updater lifecycle and player regression (Robolectric on Java 11)
         run: |
           test -x "$JAVA_HOME_11_X64/bin/java"
           cat > "$RUNNER_TEMP/amos-test.gradle" <<'EOF'
@@ -70,7 +70,7 @@ jobs:
               }
           }
           EOF
-          ./gradlew --no-daemon -I "$RUNNER_TEMP/amos-test.gradle" :common:testStbetaReleaseUnitTest --tests '*SuggestionsControllerTest' --tests '*AmosUpdateActivityTest'
+          ./gradlew --no-daemon -I "$RUNNER_TEMP/amos-test.gradle" :common:testStbetaReleaseUnitTest --tests '*SuggestionsControllerTest' --tests '*AmosUpdateActivityTest' :smarttubetv:testStbetaReleaseUnitTest --tests '*PanelTransitionTest'
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
