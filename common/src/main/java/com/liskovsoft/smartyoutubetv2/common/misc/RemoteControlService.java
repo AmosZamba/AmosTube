@@ -50,6 +50,11 @@ public class RemoteControlService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         Log.d(TAG, "onStartCommand: %s", Helpers.toString(intent));
 
+        if (Utils.isExplicitlyExited(this)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
         PlaybackPresenter.instance(getApplicationContext()); // init RemoteControlListener
         StreamReminderService.instance(getApplicationContext()).startStop(); // init reminder service
         updateDialServer();

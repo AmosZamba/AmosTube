@@ -15,6 +15,7 @@ public class SplashActivity extends MotherActivity implements SplashView {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        com.liskovsoft.smartyoutubetv2.common.utils.Utils.resumeAfterExplicitExit(this);
         mNewIntent = getIntent();
 
         mPresenter = SplashPresenter.instance(this);

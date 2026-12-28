@@ -136,8 +136,8 @@ android {
     productFlavors {
         stbeta {
             applicationId "eu.haamos.amostube.beta"
-            versionCode 2502
-            versionName "1.1.0-beta.17"
+            versionCode 2503
+            versionName "1.1.0-beta.18"
             targetSdkVersion project.properties.compileSdkVersion
         }
         ststable {

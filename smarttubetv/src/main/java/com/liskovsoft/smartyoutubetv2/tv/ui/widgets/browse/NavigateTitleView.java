@@ -228,7 +228,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             power.setOnClickListener(v -> {
                 android.content.Context ctx = getContext();
                 while (ctx instanceof android.content.ContextWrapper && !(ctx instanceof android.app.Activity)) ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
-                if (ctx instanceof android.app.Activity) com.liskovsoft.smartyoutubetv2.common.utils.Utils.properlyFinishTheApp((android.app.Activity) ctx);
+                if (ctx instanceof android.app.Activity) com.liskovsoft.smartyoutubetv2.common.utils.Utils.explicitlyExitApp((android.app.Activity) ctx);
             });
         }
         View home = findViewById(R.id.amos_home);

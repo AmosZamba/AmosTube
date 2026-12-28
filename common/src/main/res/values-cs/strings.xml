@@ -32,7 +32,7 @@
     <string name="option_background_playback_pip">Video a zvuk</string>
     <string name="option_background_playback_only_audio">Pouze zvuk</string>
     <string name="playback_settings">Pokročilá nastavení přehrávání</string>
-    <string name="video_speed">Rychlost videa</string>
+    <string name="video_speed">Rychlost přehrávání</string>
     <string name="resolution_switch">Přepnout rozlišení</string>
     <string name="video_buffer">Vyrovnávací paměť videa</string>
     <string name="video_buffer_size_none">Žádná</string>
@@ -51,11 +51,11 @@
     <string name="settings_accounts">Účty</string>
     <string name="settings_left_panel">Upravit kategorie</string>
     <string name="settings_themes">Motivy</string>
-    <string name="settings_other">Jiné</string>
+    <string name="settings_other">Další nastavení</string>
     <string name="settings_player">Přehrávač</string>
     <string name="settings_language">Jazyk</string>
     <string name="settings_linked_devices">Propojená zařízení</string>
-    <string name="settings_about">Informace</string>
+    <string name="settings_about">O aplikaci a aktualizace</string>
     <string name="dialog_account_list">Vybrat účet</string>
     <string name="dialog_account_none">Žádný</string>
     <string name="dialog_remove_account">Odstranit účet</string>
@@ -68,8 +68,8 @@
     <string name="subtitle_style">Styl titulek</string>
     <string name="subtitle_language">Jazyk titulek</string>
     <string name="action_search">Hledat</string>
-    <string name="settings_main_ui">Uživatelské rozhraní</string>
-    <string name="dialog_main_ui">Uživatelské rozhraní</string>
+    <string name="settings_main_ui">Vzhled</string>
+    <string name="dialog_main_ui">Vzhled</string>
     <string name="card_animated_previews">Animované náhledy</string>
     <string name="web_site">Webová stránka</string>
     <string name="donation">Darování</string>
@@ -146,8 +146,8 @@
     <string name="app_exit_none">Neukončovat</string>
     <string name="app_double_back_exit">2x tlačítko Zpět</string>
     <string name="app_single_back_exit">1x tlačítko Zpět</string>
-    <string name="action_video_zoom">Video zoom</string>
-    <string name="video_zoom">Video zoom</string>
+    <string name="action_video_zoom">Přiblížení obrazu</string>
+    <string name="video_zoom">Přiblížení obrazu</string>
     <string name="video_zoom_default">Výchozí</string>
     <string name="video_zoom_fit_width">Přizpůsobit šířku</string>
     <string name="video_zoom_fit_height">Přizpůsobit výšku</string>
@@ -245,7 +245,7 @@
     <string name="unpin_group_from_sidebar">Odebrat skupinu odběrů</string>
     <string name="unpinned_from_sidebar">Odebráno z postranního panelu</string>
     <string name="dialog_select_country">Země</string>
-    <string name="settings_language_country">Jazyk/Země</string>
+    <string name="settings_language_country">Jazyk a oblast</string>
     <string name="share_embed_link">Sdílet vložený odkaz</string>
     <string name="card_text_scroll_factor">Rychlost posouvání textu karty</string>
     <string name="preferred_update_source">Preferovaný zdroj aktualizace</string>
@@ -268,7 +268,7 @@
     <string name="covid_news_row_name">COVID-19 zprávy</string>
     <string name="enable_voice_search">Povolit globální vyhledávání (nutná podpora firmwaru)</string>
     <string name="subscribe_unsubscribe_from_channel">Přihlásit/Odhlásit k odběru kanálu</string>
-    <string name="app_backup_restore">Záloha/Obnovení</string>
+    <string name="app_backup_restore">Zálohování</string>
     <string name="app_backup">Zálohovat data aplikace</string>
     <string name="app_restore">Obnovit data aplikace</string>
     <string name="skip_each_segment_once">Znovu nepřeskakovat segmenty</string>
@@ -322,7 +322,7 @@
     <string name="action_screen_off">Vypnout obrazovku</string>
     <string name="action_sound_off">Ztlumit</string>
     <string name="action_playback_queue">Fronta přehrávání</string>
-    <string name="action_video_speed">Rychlost videa</string>
+    <string name="action_video_speed">Rychlost přehrávání</string>
     <string name="action_subtitles">Titulky</string>
     <string name="action_like">Líbí se</string>
     <string name="action_dislike">Nelíbí se</string>

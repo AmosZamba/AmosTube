@@ -252,7 +252,7 @@ public class Utils {
             return;
         }
 
-        if (RemoteControlData.instance(context).isRemoteListeningEnabled()) {
+        if (!isExplicitlyExited(context) && RemoteControlData.instance(context).isRemoteListeningEnabled()) {
             // Service that prevents the app from destroying
             startService(context, RemoteControlService.class);
         } else {
@@ -972,6 +972,27 @@ public class Utils {
     /**
      * Simply kills the app.
      */
+    public static boolean isExplicitlyExited(Context context) {
+        return context.getSharedPreferences("amos_exit", Context.MODE_PRIVATE).getBoolean("explicit_exit", false);
+    }
+
+    public static void resumeAfterExplicitExit(Context context) {
+        context.getSharedPreferences("amos_exit", Context.MODE_PRIVATE).edit().remove("explicit_exit").commit();
+    }
+
+    public static void explicitlyExitApp(Activity activity) {
+        activity.getSharedPreferences("amos_exit", Context.MODE_PRIVATE).edit().putBoolean("explicit_exit", true).commit();
+        persistData(activity);
+        ViewManager.instance(activity).properlyFinishTheApp(activity);
+        activity.stopService(new Intent(activity, RemoteControlService.class));
+        activity.stopService(new Intent(activity, com.liskovsoft.smartyoutubetv2.common.misc.BackgroundPlaybackService.class));
+        activity.finishAffinity();
+        postDelayed(() -> {
+            persistData(activity);
+            android.os.Process.killProcess(android.os.Process.myPid());
+        }, 1500);
+    }
+
     public static void forceFinishTheApp(Context context) {
         persistData(context);
         postDelayed(sForceFinishTheApp, 1_000);

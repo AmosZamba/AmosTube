@@ -51,11 +51,11 @@
     <string name="settings_accounts">Accounts</string>
     <string name="settings_left_panel">Edit categories</string>
     <string name="settings_themes">Themes</string>
-    <string name="settings_other">Other</string>
+    <string name="settings_other">More settings</string>
     <string name="settings_player">Player</string>
     <string name="settings_language">Language</string>
     <string name="settings_linked_devices">Linked devices</string>
-    <string name="settings_about">About</string>
+    <string name="settings_about">About and updates</string>
     <string name="dialog_account_list">Select account</string>
     <string name="dialog_account_none">None</string>
     <string name="dialog_remove_account">Sign out</string>
@@ -69,8 +69,8 @@
     <string name="subtitle_style">Subtitle style</string>
     <string name="subtitle_language">Subtitle language</string>
     <string name="action_search">Search</string>
-    <string name="settings_main_ui">User interface</string>
-    <string name="dialog_main_ui">User interface</string>
+    <string name="settings_main_ui">Appearance</string>
+    <string name="dialog_main_ui">Appearance</string>
     <string name="card_animated_previews">Animated previews</string>
     <string name="web_site">Web site</string>
     <string name="donation">Donation</string>
@@ -246,7 +246,7 @@
     <string name="unpin_group_from_sidebar">Remove the subscription group</string>
     <string name="unpinned_from_sidebar">Removed from the sidebar</string>
     <string name="dialog_select_country">Country</string>
-    <string name="settings_language_country">Language/Country</string>
+    <string name="settings_language_country">Language and region</string>
     <string name="share_embed_link">Share embed link</string>
     <string name="card_text_scroll_factor">Card text scroll speed</string>
     <string name="preferred_update_source">Select update source</string>
@@ -269,7 +269,7 @@
     <string name="covid_news_row_name">COVID-19 news</string>
     <string name="enable_voice_search">Enable global search (firmware support needed)</string>
     <string name="subscribe_unsubscribe_from_channel">Subscribe/Unsubscribe from the channel</string>
-    <string name="app_backup_restore">Backup/Restore</string>
+    <string name="app_backup_restore">Backup and restore</string>
     <string name="app_backup">Backup app data</string>
     <string name="app_restore">Restore app data</string>
     <string name="skip_each_segment_once">Don\'t skip segments again</string>
