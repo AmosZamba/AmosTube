@@ -54,6 +54,20 @@ final class AmosRelease {
     interface Active { boolean get(); }
     interface Progress { void show(int percent); }
 
+    static void copyMetadata(java.io.InputStream in, java.io.OutputStream out, long limit,
+                             Active active) throws java.io.IOException {
+        byte[] buffer = new byte[65536];
+        while (active.get()) {
+            int n = in.read(buffer);
+            if (!active.get()) break;
+            if (n == -1) return;
+            if (n > limit) throw new java.io.IOException("Size limit");
+            out.write(buffer, 0, n);
+            limit -= n;
+        }
+        throw new java.io.InterruptedIOException("Cancelled");
+    }
+
     static void download(java.io.InputStream in, java.io.OutputStream out, long size,
                          Active active, Progress progress) throws java.io.IOException {
         if (size <= 0 || size > 100000000) throw new java.io.IOException("Invalid size");

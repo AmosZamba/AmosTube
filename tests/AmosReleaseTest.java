@@ -45,6 +45,25 @@ public class AmosReleaseTest {
                 throw new AssertionError("accepted incomplete, oversized or cancelled input");
             } catch (java.io.IOException expected) {}
         }
+        java.io.ByteArrayOutputStream metadata = new java.io.ByteArrayOutputStream();
+        AmosRelease.copyMetadata(new java.io.ByteArrayInputStream(new byte[8]), metadata, 8, () -> true);
+        assert metadata.size() == 8;
+        metadata.reset();
+        try {
+            AmosRelease.copyMetadata(new java.io.ByteArrayInputStream(new byte[9]), metadata, 8, () -> true);
+            throw new AssertionError("oversized metadata");
+        } catch (java.io.IOException expected) { assert metadata.size() == 0; }
+        java.util.concurrent.atomic.AtomicBoolean active = new java.util.concurrent.atomic.AtomicBoolean(true);
+        java.io.InputStream paused = new java.io.ByteArrayInputStream(new byte[8]) {
+            @Override public int read(byte[] b, int off, int len) {
+                active.set(false);
+                return super.read(b, off, len);
+            }
+        };
+        try {
+            AmosRelease.copyMetadata(paused, metadata, 8, active::get);
+            throw new AssertionError("metadata after pause");
+        } catch (java.io.InterruptedIOException expected) { assert metadata.size() == 0; }
         System.out.println("Release policy PASS");
     }
 }

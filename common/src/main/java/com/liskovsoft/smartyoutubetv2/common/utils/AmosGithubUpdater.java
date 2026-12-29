@@ -43,7 +43,15 @@ public final class AmosGithubUpdater {
             c.setReadTimeout(30000);
             c.setRequestProperty("User-Agent", "AmosTube-Beta");
             c.setRequestProperty("Cache-Control", "no-cache");
-            int status = c.getResponseCode();
+            int status;
+            InputStream stream;
+            try {
+                status = c.getResponseCode();
+                stream = status == 200 ? c.getInputStream() : null;
+            } catch (IOException | RuntimeException failure) {
+                c.disconnect();
+                throw failure;
+            }
             if (status >= 300 && status < 400) {
                 String location = c.getHeaderField("Location");
                 c.disconnect();
@@ -52,7 +60,7 @@ public final class AmosGithubUpdater {
                 continue;
             }
             if (status != 200) { c.disconnect(); throw new IOException("HTTP " + status); }
-            return new FilterInputStream(c.getInputStream()) {
+            return new FilterInputStream(stream) {
                 @Override public void close() throws IOException {
                     try { super.close(); } finally { c.disconnect(); }
                 }
@@ -68,6 +76,7 @@ public final class AmosGithubUpdater {
     }
 
     static void check(AmosUpdateActivity activity) {
+        if (!activity.active()) return;
         if (!BUSY.compareAndSet(false, true)) {
             activity.end(CS ? "Předchozí kontrola ještě běží" : "Previous check still running");
             return;
@@ -85,7 +94,7 @@ public final class AmosGithubUpdater {
                         new String[]{android.os.Build.CPU_ABI, android.os.Build.CPU_ABI2};
                 JSONArray releases;
                 try (InputStream in = open(API); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-                    copy(in, out, 8000000);
+                    AmosRelease.copyMetadata(in, out, 8000000, () -> usable(activity));
                     releases = new JSONArray(out.toString("UTF-8"));
                 }
                 String best = current;
@@ -269,7 +278,6 @@ public final class AmosGithubUpdater {
                     active[0] = null;
                     done.countDown();
                 });
-                a.getApplication().registerActivityLifecycleCallbacks(lifecycle);
                 cancel.setOnClickListener(v -> dialog.dismiss());
                 ok.setOnClickListener(v -> {
                     if (!expired.get()) accepted.set(true);
@@ -278,6 +286,7 @@ public final class AmosGithubUpdater {
                 dialog.setContentView(panel);
                 dialog.setCanceledOnTouchOutside(false);
                 dialog.show();
+                a.getApplication().registerActivityLifecycleCallbacks(lifecycle);
                 Window window = dialog.getWindow();
                 if (window != null) {
                     window.setGravity(Gravity.CENTER);
@@ -315,12 +324,4 @@ public final class AmosGithubUpdater {
         });
     }
 
-    private static void copy(InputStream in, OutputStream out, long limit) throws IOException {
-        byte[] b = new byte[65536]; long total = 0; int n;
-        while ((n = in.read(b)) != -1) {
-            total += n;
-            if (total > limit) throw new IOException("Size limit");
-            out.write(b, 0, n);
-        }
-    }
 }
