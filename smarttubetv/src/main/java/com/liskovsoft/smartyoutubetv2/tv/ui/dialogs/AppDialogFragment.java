@@ -324,9 +324,10 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         @Override
         public void onCreatePreferences(Bundle bundle, String s) {
             // Note, place in field with different name to avoid field overlapping
-            mExtractedContext = (Context) Helpers.getField(this, "mStyledContext");
+            final Context extracted = (Context) Helpers.getField(this, "mStyledContext");
+            mExtractedContext = extracted;
             // Note, don't use external manager (probable focus lost and visual bugs)
-            mManager = new AppPreferenceManager(mExtractedContext);
+            mManager = new AppPreferenceManager(extracted);
 
             initPrefs();
 
