@@ -71,3 +71,8 @@ tmp/
 fabric.properties
 *BAK.java
 hs_err_pid*.log
+
+# Local signing credentials
+/keystore.properties
+*.p12
+*.jks

@@ -42,8 +42,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="56dp"
-            android:layout_marginTop="@dimen/lb_preference_decor_title_margin_top"
-            android:layout_marginStart="@dimen/lb_preference_decor_title_margin_start"
+            android:layout_marginTop="8dp"
+            android:layout_marginStart="16dp"
             android:layout_marginEnd="104dp"
             android:fontFamily="sans-serif"
             android:textStyle="bold"
@@ -55,7 +55,7 @@
             android:maxLines="2"
             android:ellipsize="end"
             />
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="48dp" android:layout_gravity="top|end" android:orientation="horizontal">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="48dp" android:layout_gravity="center_vertical|end" android:orientation="horizontal">
             <ImageButton android:id="@+id/amos_back" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp" android:src="@drawable/amos_back" android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/amos_back"/>
             <ImageButton android:id="@+id/amos_close" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp" android:src="@drawable/amos_close" android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/amos_close"/>
         </LinearLayout>

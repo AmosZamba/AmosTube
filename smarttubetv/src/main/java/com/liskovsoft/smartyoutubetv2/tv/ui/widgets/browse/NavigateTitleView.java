@@ -221,6 +221,16 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.showTime(false);
         mGlobalDate.showDate(true);
 
+        View power = findViewById(R.id.amos_power);
+        String pkg = getContext().getPackageName();
+        if (power != null && ("eu.haamos.amostube.beta".equals(pkg) || "eu.haamos.amostube".equals(pkg))) {
+            power.setVisibility(View.VISIBLE);
+            power.setOnClickListener(v -> {
+                android.content.Context ctx = getContext();
+                while (ctx instanceof android.content.ContextWrapper && !(ctx instanceof android.app.Activity)) ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
+                if (ctx instanceof android.app.Activity) com.liskovsoft.smartyoutubetv2.common.utils.Utils.properlyFinishTheApp((android.app.Activity) ctx);
+            });
+        }
         View home = findViewById(R.id.amos_home);
         View settings = findViewById(R.id.amos_settings);
         if (home != null && settings != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {

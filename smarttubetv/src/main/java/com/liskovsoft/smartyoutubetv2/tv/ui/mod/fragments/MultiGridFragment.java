@@ -407,6 +407,42 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
         mGridPresenter1.setEntranceTransitionState(mGridViewHolder2, afterTransition);
     }
 
+    private boolean mAmosCompactPanels;
+
+    protected void setAmosCompactPanels(boolean compact) {
+        mAmosCompactPanels = compact;
+        View root = getView();
+        if (root == null) return;
+        HorizontalGridView dock = (HorizontalGridView) root.findViewById(R.id.browse_grid_dock);
+        for (int i = 0; i < dock.getChildCount(); i++) {
+            View child = dock.getChildAt(i);
+            sizeAmosPanel(child, dock.getChildAdapterPosition(child), dock);
+        }
+    }
+
+    private void sizeAmosPanel(View child, int position, View dock) {
+        if (position < 0) return;
+        int height = mAmosCompactPanels && position == 0
+                ? Math.round(64 * dock.getResources().getDisplayMetrics().density)
+                : ViewGroup.LayoutParams.MATCH_PARENT;
+        if (mAmosCompactPanels && position == 1) {
+            height = Math.max(1, dock.getHeight() - dock.getPaddingTop() - dock.getPaddingBottom()
+                    - Math.round(64 * dock.getResources().getDisplayMetrics().density));
+        }
+        int available = dock.getWidth() - dock.getPaddingLeft() - dock.getPaddingRight();
+        int left = Math.min(Math.round(240 * dock.getResources().getDisplayMetrics().density),
+                Math.round(available * 0.35f));
+        int width = available <= 0 ? ViewGroup.LayoutParams.WRAP_CONTENT :
+                mAmosCompactPanels ? available : Math.max(1, position == 0 ? left : available - left);
+        ViewGroup.LayoutParams params = child.getLayoutParams();
+        if (params == null) params = ((RecyclerView) dock).getLayoutManager().generateDefaultLayoutParams();
+        if (params.width != width || params.height != height || child.getLayoutParams() == null) {
+            params.width = width;
+            params.height = height;
+            child.setLayoutParams(params);
+        }
+    }
+
     class MultiGridAdapter extends Adapter<ViewHolder> {
         @NonNull
         @Override
@@ -416,10 +452,24 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            if (position == 0) {
-                ((FrameLayout) holder.itemView).addView(mGridViewHolder1.view);
-            } else if (position == 1) {
-                ((FrameLayout) holder.itemView).addView(mGridViewHolder2.view);
+            View panel = position == 0 ? mGridViewHolder1.view : mGridViewHolder2.view;
+            FrameLayout container = (FrameLayout) holder.itemView;
+            if (getView() != null && container.getContext().getPackageManager().hasSystemFeature(
+                    android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+                sizeAmosPanel(container, position, getView().findViewById(R.id.browse_grid_dock));
+            }
+            if (panel.getParent() == container) return;
+            if (panel.getParent() instanceof ViewGroup) {
+                ((ViewGroup) panel.getParent()).removeView(panel);
+            }
+            container.removeAllViews();
+            container.addView(panel);
+            if (container.getContext().getPackageManager().hasSystemFeature(
+                    android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+                ViewGroup.LayoutParams panelParams = panel.getLayoutParams();
+                panelParams.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                panelParams.height = ViewGroup.LayoutParams.MATCH_PARENT;
+                panel.setLayoutParams(panelParams);
             }
         }
 

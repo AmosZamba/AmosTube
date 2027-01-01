@@ -43,6 +43,13 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mThumbQuality;
     private int mWidth;
     private int mHeight;
+    private int mTouchGridWidth;
+    private int mTouchGridColumns;
+
+    public void setTouchGridDimensions(int width, int columns) {
+        mTouchGridWidth = width;
+        mTouchGridColumns = columns;
+    }
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -195,6 +202,12 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         mWidth = dimens.first;
         mHeight = dimens.second;
+        if (mTouchGridWidth > 0 && mTouchGridColumns > 0) {
+            int spacing = context.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+            int width = GridFragmentHelper.touchCardWidth(mTouchGridWidth, spacing, mTouchGridColumns);
+            mHeight = Math.max(1, Math.round((float) mHeight * width / Math.max(1, mWidth)));
+            mWidth = width;
+        }
     }
     
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {

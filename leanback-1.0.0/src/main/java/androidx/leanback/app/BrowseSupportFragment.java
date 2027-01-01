@@ -711,6 +711,14 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     ListRowDataAdapter mMainFragmentListRowDataAdapter;
 
     private ObjectAdapter mAdapter;
+    private final ObjectAdapter.DataObserver mAmosHeaderObserver = new ObjectAdapter.DataObserver() {
+        @Override public void onChanged() {
+            View frame = mBrowseFrame;
+            if (frame != null && ("eu.haamos.amostube.beta".equals(frame.getContext().getPackageName()) || "eu.haamos.amostube".equals(frame.getContext().getPackageName())) && contextHasAmosTouch(frame)) {
+                frame.post(() -> resizeAmosHeaders(frame, frame.findViewById(R.id.browse_headers_dock)));
+            }
+        }
+    };
     private PresenterSelector mAdapterPresenter;
 
     private int mHeadersState = HEADERS_ENABLED;
@@ -846,7 +854,10 @@ public class BrowseSupportFragment extends BaseSupportFragment {
      *        derive from {@link Row}.
      */
     public void setAdapter(ObjectAdapter adapter) {
+        if (mAdapter != null) mAdapter.unregisterObserver(mAmosHeaderObserver);
         mAdapter = adapter;
+        if (mAdapter != null) mAdapter.registerObserver(mAmosHeaderObserver);
+        mAmosHeaderObserver.onChanged();
         updateWrapperPresenter();
         if (getView() == null) {
             return;
@@ -1193,7 +1204,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 .getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top));
         ta.recycle();
         if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
-            mContainerListMarginStart = Math.round(150 * context.getResources().getDisplayMetrics().density);
+            mContainerListMarginStart = Math.min(Math.round(150 * context.getResources().getDisplayMetrics().density), Math.round(context.getResources().getDisplayMetrics().widthPixels * 0.35f));
         }
 
         readArguments(getArguments());
@@ -1221,11 +1232,13 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         mMainFragmentAdapter = null;
         mMainFragment = null;
         mHeadersSupportFragment = null;
+        mBrowseFrame = null;
         super.onDestroyView();
     }
 
     @Override
     public void onDestroy() {
+        if (mAdapter != null) mAdapter.unregisterObserver(mAmosHeaderObserver);
         if (mBackStackChangedListener != null) {
             getFragmentManager().removeOnBackStackChangedListener(mBackStackChangedListener);
         }
@@ -1310,6 +1323,14 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         View dock = root.findViewById(R.id.browse_headers_dock);
         dock.setOnClickListener(v -> startHeadersTransitionInternal(true));
 
+        if (contextHasAmosTouch(root)) {
+            mBrowseFrame.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol) v.post(() -> resizeAmosHeaders(v, dock));
+            });
+            mBrowseFrame.post(() -> resizeAmosHeaders(mBrowseFrame, dock));
+        }
+
+
         if (mBrandColorSet) {
             mHeadersSupportFragment.setBackgroundColor(mBrandColor);
         }
@@ -1334,6 +1355,57 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         });
 
         return root;
+    }
+
+    private boolean contextHasAmosTouch(View view) {
+        return view.getContext().getPackageManager().hasSystemFeature(
+                android.content.pm.PackageManager.FEATURE_TOUCHSCREEN);
+    }
+
+    private void resizeAmosHeaders(View frame, View dock) {
+        if (frame == null || frame != mBrowseFrame || frame.getWidth() <= 0 ||
+                mHeadersSupportFragment == null || mHeadersSupportFragment.getView() == null ||
+                mScaleFrameLayout == null || isInHeadersTransition()) return;
+        float density = frame.getResources().getDisplayMetrics().density;
+        int width = Math.min(Math.round(150 * density), Math.round(frame.getWidth() * 0.35f));
+        if (("eu.haamos.amostube.beta".equals(frame.getContext().getPackageName()) || "eu.haamos.amostube".equals(frame.getContext().getPackageName()))) {
+            android.widget.TextView label = new android.widget.TextView(frame.getContext());
+            int layout = frame.getResources().getIdentifier("icon_header_item", "layout", frame.getContext().getPackageName());
+            int labelId = frame.getResources().getIdentifier("header_label", "id", frame.getContext().getPackageName());
+            if (layout != 0 && labelId != 0) {
+                View sample = LayoutInflater.from(frame.getContext()).inflate(layout, null);
+                View actualLabel = sample.findViewById(labelId);
+                if (actualLabel instanceof android.widget.TextView) label = (android.widget.TextView) actualLabel;
+            } else {
+                label.setTextSize(14);
+            }
+            float longest = 0;
+            if (mAdapter != null) {
+                for (int i = 0; i < mAdapter.size(); i++) {
+                    Object item = mAdapter.get(i);
+                    if (item instanceof Row && ((Row) item).getHeaderItem() != null) {
+                        String name = ((Row) item).getHeaderItem().getName();
+                        if (name != null) longest = Math.max(longest, label.getPaint().measureText(name));
+                    }
+                }
+            }
+            width = Math.min(Math.max(Math.round(190 * density),
+                    (int) Math.ceil(longest + 84 * density)), Math.round(frame.getWidth() * 0.60f));
+        }
+        View header = mHeadersSupportFragment.getView();
+        ViewGroup.LayoutParams headerParams = header.getLayoutParams();
+        if (headerParams == null) return;
+        if (dock != null && dock.getLayoutParams() != null && dock.getLayoutParams().width != width + dock.getPaddingEnd()) {
+            dock.getLayoutParams().width = width + dock.getPaddingEnd();
+            dock.requestLayout();
+        }
+        if (headerParams.width != width || mContainerListMarginStart != width) {
+            mContainerListMarginStart = width;
+            headerParams.width = width;
+            header.setLayoutParams(headerParams);
+            setHeadersOnScreen(mShowingHeaders);
+            expandMainFragment(!mShowingHeaders);
+        }
     }
 
     void createHeadersTransition() {
@@ -1365,6 +1437,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                             headerGridView.requestFocus();
                         }
                     }
+                }
+
+                if (mBrowseFrame != null && contextHasAmosTouch(mBrowseFrame)) {
+                    View frame = mBrowseFrame;
+                    frame.post(() -> resizeAmosHeaders(frame, frame.findViewById(R.id.browse_headers_dock)));
                 }
 
                 // Animate TitleView once header animation is complete.

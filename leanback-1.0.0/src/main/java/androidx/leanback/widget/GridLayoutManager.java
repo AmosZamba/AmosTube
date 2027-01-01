@@ -1088,6 +1088,11 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
         }
     }
 
+    @Override
+    public boolean checkLayoutParams(RecyclerView.LayoutParams lp) {
+        return lp instanceof LayoutParams;
+    }
+
     protected View getViewForPosition(int position) {
         return mRecycler.getViewForPosition(position);
     }

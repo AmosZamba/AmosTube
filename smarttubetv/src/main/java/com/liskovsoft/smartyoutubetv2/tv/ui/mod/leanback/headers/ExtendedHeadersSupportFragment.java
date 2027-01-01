@@ -33,7 +33,7 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
         if (view.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
             int width = Math.round(150 * view.getResources().getDisplayMetrics().density);
             android.view.ViewGroup.LayoutParams params = view.getLayoutParams();
-            if (params != null) {
+            if (params != null && !"eu.haamos.amostube.beta".equals(view.getContext().getPackageName()) && !"eu.haamos.amostube".equals(view.getContext().getPackageName())) {
                 params.width = width;
                 view.setLayoutParams(params);
             }

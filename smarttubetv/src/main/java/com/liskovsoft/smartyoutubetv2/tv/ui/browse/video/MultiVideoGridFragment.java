@@ -77,8 +77,51 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
+        mLastTouchPanelWidth = -1;
+        mCompactChannels = null;
         removePadding();
+        if (view.getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            View dock = view.findViewById(R.id.browse_grid_dock);
+            View.OnLayoutChangeListener resize = (v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol || b - t != ob - ot) dock.post(() -> resizeTouchPanels(dock));
+            };
+            dock.addOnLayoutChangeListener(resize);
+            getBrowseGrid1().addOnLayoutChangeListener(resize);
+            dock.post(() -> resizeTouchPanels(dock));
+        }
+    }
+
+    private Boolean mCompactChannels;
+    private int mLastTouchPanelWidth = -1;
+
+    private void resizeTouchPanels(View dock) {
+        if (getView() == null || getView().findViewById(R.id.browse_grid_dock) != dock ||
+                !androidx.core.view.ViewCompat.isAttachedToWindow(dock) || getBrowseGrid1() == null || getBrowseGrid2() == null) return;
+        int dockWidth = dock.getWidth() - dock.getPaddingLeft() - dock.getPaddingRight();
+        if (dockWidth <= 0) return;
+        float density = dock.getResources().getDisplayMetrics().density;
+        boolean compact = dockWidth / density < 600;
+        if (mCompactChannels == null || mCompactChannels != compact) {
+            int selected = getSelectedPosition1();
+            mCompactChannels = compact;
+            ((androidx.leanback.widget.BaseGridView) dock).setAmosGridOrientation(!compact);
+            getBrowseGrid1().setAmosGridOrientation(compact);
+            getBrowseGrid1().setNumColumns(1);
+            if (selected >= 0) setSelectedPosition1(selected);
+            mLastTouchPanelWidth = -1;
+        }
+        setAmosCompactPanels(compact);
+        int available = dockWidth - (compact ? 0 : getBrowseGrid1().getWidth());
+        int width = available - getBrowseGrid2().getPaddingLeft() - getBrowseGrid2().getPaddingRight();
+        if (width <= 0 || width == mLastTouchPanelWidth) return;
+        mLastTouchPanelWidth = width;
+        int spacing = dock.getResources().getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        float target = dock.getResources().getDimensionPixelSize(R.dimen.card_width) * mVideoGridScale;
+        int columns = GridFragmentHelper.touchGridColumns(width, spacing, target);
+        ((VideoCardPresenter) mCardPresenter2).setTouchGridDimensions(width, columns);
+        getGridPresenter2().setNumberOfColumns(columns);
+        getBrowseGrid2().setNumColumns(columns);
+        if (getBrowseGrid2().getAdapter() != null) getBrowseGrid2().getAdapter().notifyDataSetChanged();
     }
 
     @Override
@@ -215,16 +258,11 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     @Override
     public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
-        if (getContext() != null && getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && getBrowseGrid2() != null) {
-            if (getBrowseGrid1() != null && getBrowseGrid1().getAdapter() != null) {
-                getBrowseGrid1().getAdapter().notifyDataSetChanged();
-            }
-            int columns = Math.max(1, GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.card_width, mVideoGridScale) - 1);
-            getGridPresenter2().setNumberOfColumns(columns);
-            getBrowseGrid2().setNumColumns(columns);
-            if (getBrowseGrid2().getAdapter() != null) {
-                getBrowseGrid2().getAdapter().notifyDataSetChanged();
-            }
+        if (getView() != null && getContext() != null &&
+                getContext().getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) {
+            mLastTouchPanelWidth = -1;
+            View dock = getView().findViewById(R.id.browse_grid_dock);
+            if (dock != null) dock.post(() -> resizeTouchPanels(dock));
         }
     }
 

@@ -26,6 +26,7 @@
     android:layout_marginBottom="3dp"
     android:clickable="true"
     android:focusable="true"
+    android:focusableInTouchMode="false"
     android:descendantFocusability="blocksDescendants"
     android:minHeight="64dp"
     android:gravity="center_vertical"
@@ -67,14 +68,14 @@
             android:layout_marginBottom="@dimen/lb_preference_item_primary_text_margin_bottom"
             android:fontFamily="sans-serif"
             android:textColor="#EAF2FA"
-            android:textSize="16sp"/>
+            android:textSize="17sp"/>
         <TextView
             android:id="@android:id/summary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif"
             android:textColor="#B4C4D0"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:maxLines="4" />
         <Space android:layout_width="0dp" android:layout_height="@dimen/lb_preference_item_text_space_bottom" />
     </LinearLayout>
